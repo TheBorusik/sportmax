@@ -1,0 +1,118 @@
+<section class="my-10">
+    <div class="container mx-auto">
+        <div class="flex justify-center items-center">
+            <div class="lk bg-[#1B1C24] w-6/12 border rounded-xl p-8">
+                <div class="lk__zag text-whiteq"></div>
+                <form id="authForm" class="flex flex-col justify-center items-center" action="" method="POST">
+                    <input id="phone" name="phone" class="w-10/12 my-4 h-16 px-4 rounded-xl" type="text" placeholder="Телефон">
+                    <input id="password" name="password" class="w-10/12 my-4 h-16 px-4 rounded-xl" type="password" placeholder="Пароль">
+                    <input class="bg-[#003F93] px-16 py-4 hover:bg-[#055ED5] rounded-xl text-white" type="submit" name="войти" value="войти">
+                </form>
+
+                <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+                <script>
+                    $(document).ready(function(){
+                        $('#authForm').on('submit', function(event){
+                            event.preventDefault();
+
+                            var phone = $('#phone').val();
+                            var password = $('#password').val();
+
+                            $.ajax({
+                                url: 'auth.php',
+                                type: 'POST',
+                                data: {
+                                    phone: phone,
+                                    password: password
+                                },
+                                success: function(response) {
+                                    console.log('User token:', response.user_token);
+                                },
+                                error: function(error) {
+                                    console.log('Error:', error);
+                                }
+                            });
+                        });
+                    });
+                </script>
+            </div>
+        </div>
+    </div>
+</section>
+<section class="mb-10">
+  <div class="container mx-auto">
+    <div class="raspie">
+      <div class="ttr bg-[#1b1c24] mt-16 rounded-2xl h-16">
+          <div class="flex justify-center items-center h-full">
+              <table width="100%">
+                  <tr class="w-full flex justify-between">
+                      <td class="w-[8rem] flex justify-center items-center max-[600px]:hidden">
+                          <svg width="40" height="40" class=" max-[600px]:hidden ">
+                              <use xlink:href="/assets/image/sprite.svg#arrows2"></use>
+                          </svg>
+                      </td>
+                      <td class="dey text-white ">
+                        <p class="font-bold">16</p><p>пн</p>
+                      </td>
+                      <td class="dey text-white">
+                        <p class="font-bold">17</p><p>вт</p>
+                      </td>
+                  <td class="dey text-white">
+                      <p class="font-bold">18</p><p>ср</p>
+                  </td>
+                  <td class="dey text-white">
+                      <p class="font-bold">19</p><p>чт</p>
+                  </td>
+                  <td class="dey text-white">
+                      <p class="font-bold">1</p><p>пт</p>
+                  </td>
+                  <td class="dey text-white active">
+                      <p class="font-bold">21</p><p>сб</p>
+                  </td>
+                  <td class="dey text-white">
+                      <p class="font-bold">22</p><p>вс</p>
+                  </td>
+                  <td class="w-[8rem] flex justify-center items-center max-[600px]:hidden">
+                          <svg width="40" height="40" class=" max-[600px]:hidden">
+                              <use xlink:href="/assets/image/sprite.svg#arrows"></use>
+                          </svg>
+                  </td>
+                  </tr>
+              </table>
+          </div>
+      </div>
+        <table width="100%" class="ras">
+            <tr class=" w-full flex justify-between items-center h-full">
+              <td class="w-[8rem]">9.00</td>
+              <td class="max-md:w-[80%] lg:w-[12%]">
+                  <div data-open-modal="feedback" class="z">
+                      <div class="data_n-z text-[10px]">09:00 - 09:55</div>
+                      <div class="title-z text-[16px]">TOTAL BODY</div>
+                      <div class="trener-z text-[12px]">Селиванов Артем</div>
+                      <div class="zal-z text-[10px]">Зал: Зал №1</div>
+                      <div class="svobod-z text-[10px]">Свободных мест: 12</div>
+                  </div>
+
+              </td><td class="w-[12%]">Вторник</td><td class="w-[12%]">Среда</td><td class="w-[12%]">Чеверг</td><td class="w-[12%]">Пятница</td><td class="w-[12%]">Суббота</td><td class="w-[12%]">Воскреенье</td>
+              <td class="w-[8rem]">9.00</td>
+            </tr>
+            <tr class=" w-full flex justify-between items-center">
+                <td  class="w-[8rem]">9.30</td>
+                <td class="w-[8%]">понедельник</td><td class="w-[8%]">Вторник</td><td class="w-[8%]">Среда</td><td class="w-[8%]">Чеверг</td><td class="w-[8%]">Пятница</td><td class="w-[8%]">Суббота</td><td class="w-[8%]">Воскреенье</td>
+                <td  class="w-[8rem]">9.30</td>
+            </tr>
+            <tr class=" w-full flex justify-between items-center">
+                <td  class="w-[8rem]">10.40</td>
+                <td class="w-[8%]">понедельник</td><td class="w-[8%]">Вторник</td><td class="w-[8%]">Среда</td><td class="w-[8%]">Чеверг</td><td class="w-[8%]">Пятница</td><td class="w-[8%]">Суббота</td><td class="w-[8%]">Воскреенье</td>
+                <td  class="w-[8rem]">10.40</td>
+            </tr>
+            <tr class=" w-full flex justify-between items-center">
+                <td  class="w-[8rem]">10.40</td>
+                <td class="w-[8%]">понедельник</td><td class="w-[8%]">Вторник</td><td class="w-[8%]">Среда</td><td class="w-[8%]">Чеверг</td><td class="w-[8%]">Пятница</td><td class="w-[8%]">Суббота</td><td class="w-[8%]">Воскреенье</td>
+                <td  class="w-[8rem]">10.40</td>
+            </tr>
+
+        </table>
+    </div>
+  </div>
+</section>

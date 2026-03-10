@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8"/>
+  <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="">
+  <title>SportMax: Example page</title>
+  <link rel="stylesheet" href="/css/style.min.css">
+</head>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap');
+</style>
+<body>
+<header>
+   <section class="header">
+
+    
+    <div class="header___logo">
+        <a href="/"><img src="./assets/image/svg/logo.svg" alt="" /></a>
+    </div>
+    
+    <div class="header___online">
+    <div class="time_cl flex justify-center items-center">
+    <div class="time_icon">
+                <svg width="30" height="19" viewBox="0 0 30 19" fill="none" id="krug" class="krug_club" xmlns="http://www.w3.org/2000/svg">
+                    <path class="krug_club_lm" id="lef_mal_krug" d="M8.4777 14.8807L8.464 14.8686C6.8874 13.3532 6 11.2969 6 9.15085C6 7.00765 6.8851 4.95395 8.4578 3.43915C8.57743 3.30756 8.72226 3.20133 8.8837 3.12675C9.04894 3.05029 9.22775 3.00753 9.4097 3.00095C9.59174 2.99419 9.7733 3.02373 9.9438 3.08785C10.1135 3.15145 10.2685 3.24889 10.3994 3.37425C10.5294 3.49867 10.6318 3.64897 10.7 3.81545C10.7678 3.98111 10.7992 4.15939 10.7922 4.33825C10.785 4.5172 10.7395 4.69253 10.6589 4.85245C10.5792 5.01038 10.468 5.1503 10.3321 5.26355C9.259 6.29725 8.6581 7.69535 8.6581 9.15085C8.6581 10.6092 9.2613 12.0098 10.3383 13.044L10.3509 13.0571C10.5709 13.3033 10.6873 13.6218 10.6743 13.9492C10.6613 14.2766 10.52 14.5853 10.2816 14.8143C10.0434 15.043 9.7258 15.1754 9.3927 15.1876C9.0597 15.1998 8.7329 15.091 8.4777 14.8807Z" />
+                    <path class="krug_club_m" id="krug" d="M14.8911 6C16.4877 6 17.7821 7.2914 17.7821 8.8844C17.7821 10.4774 16.4877 11.7688 14.8911 11.7688C13.2944 11.7688 12 10.4774 12 8.8844C12 7.2914 13.2944 6 14.8911 6Z" />
+                    <path class="krug_club_lbm" id="lef_big_krug" d="M3.9625 18.6778L3.952 18.6684C1.4226 16.2376 0 12.94 0 9.50005C0 6.06005 1.4226 2.76245 3.952 0.331648L3.9624 0.322148C4.2166 0.105348 4.5458 -0.00895204 4.8826 0.000547958C5.2193 0.010148 5.5413 0.142748 5.7821 0.373948C6.0231 0.605448 6.1646 0.918448 6.1748 1.24945C6.185 1.58055 6.0628 1.90125 5.836 2.14625L5.8262 2.15625C3.7964 4.10585 2.658 6.74765 2.658 9.50005C2.658 12.2525 3.7964 14.8942 5.8264 16.8438L5.8361 16.8538C6.0629 17.0988 6.185 17.4195 6.1749 17.7506C6.1647 18.0817 6.0232 18.3947 5.7821 18.6261C5.5414 18.8573 5.2194 18.9899 4.8827 18.9994C4.5459 19.009 4.2167 18.8947 3.9625 18.6778Z" />
+                    <path class="krug_club_rm" id="rig_mal_krug" d="M21.3155 3.30785L21.3292 3.31995C22.9058 4.83535 23.7932 6.89165 23.7932 9.03775C23.7932 11.181 22.9081 13.2347 21.3354 14.7495C21.2158 14.881 21.071 14.9873 20.9095 15.0619C20.7443 15.1383 20.5655 15.1811 20.3835 15.1877C20.2015 15.1944 20.0199 15.1649 19.8494 15.1008C19.6797 15.0371 19.5247 14.9397 19.3938 14.8144C19.2639 14.6899 19.1615 14.5396 19.0932 14.3732C19.0254 14.2075 18.994 14.0292 19.001 13.8504C19.0082 13.6714 19.0537 13.4961 19.1343 13.3362C19.214 13.1782 19.3252 13.0383 19.4611 12.9251C20.5342 11.8914 21.1351 10.4933 21.1351 9.03775C21.1351 7.57935 20.5319 6.17875 19.4549 5.14455L19.4423 5.13145C19.2223 4.88525 19.1059 4.56675 19.1189 4.23935C19.1319 3.91195 19.2732 3.60325 19.5116 3.37425C19.7498 3.14555 20.0674 3.01315 20.4005 3.00095C20.7335 2.98875 21.0603 3.09755 21.3155 3.30785Z" />
+                    <path class="krug_club_rbm" id="lef_big_krug" d="M25.213 0.322153L25.2235 0.331552C27.7529 2.76235 29.1755 6.05995 29.1755 9.49995C29.1755 12.94 27.7529 16.2376 25.2235 18.6684L25.2131 18.6779C24.9589 18.8947 24.6297 19.009 24.2929 18.9995C23.9562 18.9899 23.6342 18.8573 23.3934 18.6261C23.1524 18.3946 23.0109 18.0816 23.0007 17.7506C22.9905 17.4195 23.1127 17.0988 23.3395 16.8538L23.3493 16.8438C25.3791 14.8942 26.5175 12.2524 26.5175 9.49995C26.5175 6.74745 25.3791 4.10575 23.3491 2.15615L23.3394 2.14615C23.1126 1.90115 22.9905 1.58045 23.0006 1.24935C23.0108 0.91825 23.1523 0.605251 23.3934 0.373851C23.6341 0.142652 23.9561 0.0100532 24.2928 0.000552704C24.6296 -0.00904695 24.9588 0.105253 25.213 0.322153Z" />
+                </svg>
+    </div>
+    <div class="time_text ml-3 text-center">
+        <div class="time_zag text-[14px] text-center font-bold leading-none"> 0 человек</div>
+        <div class="time_podzag text-[10px] text-center text-zinc-500 leading-none">сейчас в клубе</div>
+    </div>
+        
+</div>    </div>
+    
+    <div data-open-modal="karusel" class="header___sale">
+        <div class="header___sale__row">
+            <div class="header___sale__row_img">
+            <a href="/"><img src="./assets/image/karusel.png" alt="" /></a>
+            </div>
+            <div class="header___sale__row_text">
+                <div class="header___sale__row_text--podzag">Испытай удачу. Получи приз</div>
+                <div class="header___sale__row_text--zag">Крутить колесо</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="header___phone">
+        <a href="">+7 <span class='text-[#003F93]'>495 </span> 120-36-39</a>
+    </div>
+    
+    <div class="header___lk">
+        <button  data-open-modal="feedback" class='flex justify-center items-center bg-[#003F93]  px-6 py-3 hover:bg-[#055ED5] text-[14px] rounded-full' >Личный кабинет</button>
+    </div>
+    
+    <div class="header___nav">
+     <div class="menu_btn">М<div class="e"><span></span><span></span><span></span></div>НЮ</div>
+    </div>
+
+   </section>
+   
+   <section class="mobileHeader">
+
+   
+    <div class="mobileHeader___social">
+        <li><a href="https://wa.me/79774774307?text=%D0%9F%D1%80%D0%B8%D0%B2%D0%B5%D1%82!%20%F0%9F%91%8B%20%D0%A4%D0%B8%D1%82%D0%BD%D0%B5%D1%81%20%D0%BA%D0%BB%D1%83%D0%B1%20%D0%A1%D0%BF%D0%BE%D1%80%D1%82%D0%BC%D0%B0%D0%BA%D1%81" alt="whatsapp">
+            <svg width="40" height="40">
+                <use xlink:href="/assets/image/sprite.svg#whatsapp"></use>
+            </svg>
+        </a></li>
+        <li><a href="https://t.me/+79774774307" alt="telegram">
+            <svg width="40" height="40">
+                <use xlink:href="/assets/image/sprite.svg#telegram"></use>
+            </svg>
+        </a></li>
+        <li><a href="https://vk.com/sportmax.krasnogorsk" alt="vk">
+            <svg width="40" height="40">
+                <use xlink:href="/assets/image/sprite.svg#vk"></use>
+            </svg>
+        </a></li>
+    </div>
+    
+    <div class="mobileHeader___online">
+        <div class="time_cl flex justify-center items-center">
+    <div class="time_icon">
+                <svg width="30" height="19" viewBox="0 0 30 19" fill="none" id="krug" class="krug_club" xmlns="http://www.w3.org/2000/svg">
+                    <path class="krug_club_lm" id="lef_mal_krug" d="M8.4777 14.8807L8.464 14.8686C6.8874 13.3532 6 11.2969 6 9.15085C6 7.00765 6.8851 4.95395 8.4578 3.43915C8.57743 3.30756 8.72226 3.20133 8.8837 3.12675C9.04894 3.05029 9.22775 3.00753 9.4097 3.00095C9.59174 2.99419 9.7733 3.02373 9.9438 3.08785C10.1135 3.15145 10.2685 3.24889 10.3994 3.37425C10.5294 3.49867 10.6318 3.64897 10.7 3.81545C10.7678 3.98111 10.7992 4.15939 10.7922 4.33825C10.785 4.5172 10.7395 4.69253 10.6589 4.85245C10.5792 5.01038 10.468 5.1503 10.3321 5.26355C9.259 6.29725 8.6581 7.69535 8.6581 9.15085C8.6581 10.6092 9.2613 12.0098 10.3383 13.044L10.3509 13.0571C10.5709 13.3033 10.6873 13.6218 10.6743 13.9492C10.6613 14.2766 10.52 14.5853 10.2816 14.8143C10.0434 15.043 9.7258 15.1754 9.3927 15.1876C9.0597 15.1998 8.7329 15.091 8.4777 14.8807Z" />
+                    <path class="krug_club_m" id="krug" d="M14.8911 6C16.4877 6 17.7821 7.2914 17.7821 8.8844C17.7821 10.4774 16.4877 11.7688 14.8911 11.7688C13.2944 11.7688 12 10.4774 12 8.8844C12 7.2914 13.2944 6 14.8911 6Z" />
+                    <path class="krug_club_lbm" id="lef_big_krug" d="M3.9625 18.6778L3.952 18.6684C1.4226 16.2376 0 12.94 0 9.50005C0 6.06005 1.4226 2.76245 3.952 0.331648L3.9624 0.322148C4.2166 0.105348 4.5458 -0.00895204 4.8826 0.000547958C5.2193 0.010148 5.5413 0.142748 5.7821 0.373948C6.0231 0.605448 6.1646 0.918448 6.1748 1.24945C6.185 1.58055 6.0628 1.90125 5.836 2.14625L5.8262 2.15625C3.7964 4.10585 2.658 6.74765 2.658 9.50005C2.658 12.2525 3.7964 14.8942 5.8264 16.8438L5.8361 16.8538C6.0629 17.0988 6.185 17.4195 6.1749 17.7506C6.1647 18.0817 6.0232 18.3947 5.7821 18.6261C5.5414 18.8573 5.2194 18.9899 4.8827 18.9994C4.5459 19.009 4.2167 18.8947 3.9625 18.6778Z" />
+                    <path class="krug_club_rm" id="rig_mal_krug" d="M21.3155 3.30785L21.3292 3.31995C22.9058 4.83535 23.7932 6.89165 23.7932 9.03775C23.7932 11.181 22.9081 13.2347 21.3354 14.7495C21.2158 14.881 21.071 14.9873 20.9095 15.0619C20.7443 15.1383 20.5655 15.1811 20.3835 15.1877C20.2015 15.1944 20.0199 15.1649 19.8494 15.1008C19.6797 15.0371 19.5247 14.9397 19.3938 14.8144C19.2639 14.6899 19.1615 14.5396 19.0932 14.3732C19.0254 14.2075 18.994 14.0292 19.001 13.8504C19.0082 13.6714 19.0537 13.4961 19.1343 13.3362C19.214 13.1782 19.3252 13.0383 19.4611 12.9251C20.5342 11.8914 21.1351 10.4933 21.1351 9.03775C21.1351 7.57935 20.5319 6.17875 19.4549 5.14455L19.4423 5.13145C19.2223 4.88525 19.1059 4.56675 19.1189 4.23935C19.1319 3.91195 19.2732 3.60325 19.5116 3.37425C19.7498 3.14555 20.0674 3.01315 20.4005 3.00095C20.7335 2.98875 21.0603 3.09755 21.3155 3.30785Z" />
+                    <path class="krug_club_rbm" id="lef_big_krug" d="M25.213 0.322153L25.2235 0.331552C27.7529 2.76235 29.1755 6.05995 29.1755 9.49995C29.1755 12.94 27.7529 16.2376 25.2235 18.6684L25.2131 18.6779C24.9589 18.8947 24.6297 19.009 24.2929 18.9995C23.9562 18.9899 23.6342 18.8573 23.3934 18.6261C23.1524 18.3946 23.0109 18.0816 23.0007 17.7506C22.9905 17.4195 23.1127 17.0988 23.3395 16.8538L23.3493 16.8438C25.3791 14.8942 26.5175 12.2524 26.5175 9.49995C26.5175 6.74745 25.3791 4.10575 23.3491 2.15615L23.3394 2.14615C23.1126 1.90115 22.9905 1.58045 23.0006 1.24935C23.0108 0.91825 23.1523 0.605251 23.3934 0.373851C23.6341 0.142652 23.9561 0.0100532 24.2928 0.000552704C24.6296 -0.00904695 24.9588 0.105253 25.213 0.322153Z" />
+                </svg>
+    </div>
+    <div class="time_text ml-3 text-center">
+        <div class="time_zag text-[14px] text-center font-bold leading-none"> 0 человек</div>
+        <div class="time_podzag text-[10px] text-center text-zinc-500 leading-none">сейчас в клубе</div>
+    </div>
+        
+</div>    </div>
+
+   </section>
+</header>
+ <div class="headerPopupMenu transform">
+    <div class="headerPopupMenu___close">
+        <svg width="50" height="50">
+                    <use xlink:href="/assets/image/sprite.svg#icon-close-wite"></use>
+        </svg>
+    </div>
+    <div class="headerPopupMenu___top">
+        <div class="headerPopupMenu___top__left">
+                <svg>
+                    <use xlink:href="/assets/image/sprite.svg#Nav"></use>
+                </svg>
+        </div>
+        <div class="headerPopupMenu___top__right w-full">
+            <ul class=" menu-ul p-20 flex justify-center text-[20px] [nth-child(4)]:opacity-25 flex-wrap">
+                
+            </ul>
+        </div>
+    </div>
+    <div class="headerPopupMenu___bottom">
+    <div class="headerPopupMenu___bottom__email"><a href="email:info@sportmax.com.ru">info@sportmax.com.ru</a></div>
+    <div class="headerPopupMenu___bottom__social">
+    <li><a href="https://vk.com/sportmax.krasnogorsk">
+        <svg width="40" height="40">
+            <use xlink:href="/assets/image/sprite.svg#vk"></use>
+        </svg>
+    </a></li>
+    <li><a href="https://t.me/+79774774307">
+        <svg width="40" height="40">
+            <use xlink:href="/assets/image/sprite.svg#telegram"></use>
+        </svg>
+    </a></li>
+    <li><a href="https://wa.me/79774774307?text=%D0%9F%D1%80%D0%B8%D0%B2%D0%B5%D1%82!%20%F0%9F%91%8B%20%D0%A4%D0%B8%D1%82%D0%BD%D0%B5%D1%81%20%D0%BA%D0%BB%D1%83%D0%B1%20%D0%A1%D0%BF%D0%BE%D1%80%D1%82%D0%BC%D0%B0%D0%BA%D1%81">
+        <svg width="40" height="40">
+            <use xlink:href="/assets/image/sprite.svg#whatsapp"></use>
+        </svg>
+    </a></li>
+    </div>
+    <div class="headerPopupMenu___bottom__map"><a href="">г. Красногорск Авангардная д. 3</a></div>
+    </div>
+ </div><div class="wrapper">
+    <section class="mb-10">
+  <div class="container mx-auto">
+    <h2 class="text-4xl font-semibold mb-4">Пример второй страницы</h2>
+    <p class="mb-2">Тут ещё какой-нибудь текст!</p>
+    <section class="intro">
+    <div class="intro__wrapper container">
+        <h1>Тестовая страница.</h1>
+        <p>На данной странице показан пример модальных окон.</p>
+        <p><a class="btn" href="#" data-open-modal="feedback">modal--feedback link</a></p>
+        <p><a class="btn" href="#" data-open-modal="success">modal--success link</a></p>
+    </div>
+</section>
+  </div>
+</section>
+  </div>
+
+<div class="modal modal--preload" data-modal="feedback">
+    <div class="modal__wrapper">
+        <div class="modal__overlay" data-close-modal></div>
+        <div class="modal__content">
+            <p class="modal__description">Обычная модалка</p>
+            <button class="modal__close-btn btn-reset" type="button" aria-label="Закрыть попап" data-close-modal>
+                <svg width="20" height="20">
+                    <use xlink:href="/assets/image/sprite.svg#icon-close-wite"></use>
+                </svg>
+            </button>
+        </div>
+    </div>
+</div>
+<div class="modal modal--preload" data-modal="karusel2">
+    <div class="modal__wrapper">
+        <div class="modal__overlay" data-close-modal></div>
+        <div class="modal__content">hh
+            <button class="modal__close-btn btn-reset" type="button" aria-label="Закрыть попап" data-close-modal>
+                <svg width="20" height="20">
+                    <use xlink:href="/assets/image/sprite.svg#icon-close-wite"></use>
+                </svg>
+            </button>
+        </div>
+    </div>
+</div>
+<div class="modal modal--preload modal--fit-content modal--no-scale" data-modal="karusel">
+    <div class="modal__wrapper">
+        <div class="modal__overlay" data-close-modal></div>
+        <div class="modal__content">
+            <canvas id="fortuneWheel" width="800" height="400"></canvas>
+            <button class="modal__close-btn btn-reset" type="button" aria-label="Закрыть попап" data-close-modal>
+                <svg width="20" height="20">
+                    <use xlink:href="/assets/image/sprite.svg#icon-close-wite"></use>
+                </svg>
+            </button>
+        </div>
+    </div>
+</div>
+
+<script src="/js/vendor.min.js"></script>
+<script src="/js/main.min.js"></script>
+</body>
+</html>

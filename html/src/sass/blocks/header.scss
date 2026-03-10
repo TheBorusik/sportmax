@@ -1,0 +1,231 @@
+.header {
+
+    @apply grid  grid-cols-2 lg:grid-cols-4 xl:grid-cols-6 gap-4 z-40 bg-[#1B1C24] w-full md:h-24 relative h-20;
+
+    &___logo {
+        @apply flex justify-center items-center;
+    }
+    &___online{
+        @apply lg:flex hidden text-white;
+    }
+    &___sale{
+        @apply xl:flex hidden;
+        &__row {
+            @apply flex justify-end items-center;
+            &_img{
+               
+            }
+            &_text{
+                @apply text-white ml-2;
+                &--zag{
+                    @apply 2xl:text-[20px] xl:text-[17px] lg:text-[16px] text-[20px] font-bold leading-none;
+                }
+                &--podzag{
+                    @apply text-[10px]  xl:text-[10px] 2xl:text-[12px]  text-[#003F93] leading-none;
+                }
+            }
+        }
+    }
+    &___phone{
+        @apply xl:flex hidden justify-center items-center text-white text-[22px] font-bold;
+    }
+    &___lk{
+        @apply lg:flex hidden justify-center items-center text-white;
+    }
+    &___nav{
+        @apply flex justify-center items-center;
+        .menu_btn{
+            color: #fff;
+            font-weight: bold;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 24px;
+            transition: all 0.5s ease-in-out;
+        
+        }
+        
+        .menu_btn .e{
+        height: 21px;
+        width: 18px;
+        display: flex;margin-left: 4px;margin-right: 4px;
+        justify-content:space-around;
+        align-items: center;
+        flex-direction: column;
+        transition: all 0.2s ease-in-out;
+            
+        }
+        .menu_btn .e span{
+            background: #003F93;
+            height: 3px;
+            width: 100%;
+            display: block;
+            font-weight: bold;
+            
+        }
+        .menu_btn .e:hover span{
+            background: #055ED5;
+            height: 3px;
+            width: 100%;
+            display: block;
+            font-weight: bold;
+            
+        }
+        .menu_btn:hover .e{
+            transform: rotate(90deg);
+        }
+    }
+}
+.mobileHeader{
+    @apply absolute lg:hidden flex justify-center items-center w-full;
+    &___social{
+        @apply w-full flex list-none justify-between p-2;
+    }
+    &___online{
+        @apply w-full text-black;
+    }
+}
+
+.krug_club_m{
+    fill:#27483A;
+    animation: krug 3s ease-in infinite;
+}
+.krug_club_lm{
+    fill:#27483A;
+    animation: krug_mal 3s ease-in-out infinite;
+
+}
+.krug_club_lbm{
+    fill:#27483A;
+    animation: krug_bal 3s ease-in-out infinite;
+
+}
+.krug_club_rm{
+    fill:#27483A;
+    animation: krug_mal 3s ease-in-out infinite;
+
+}
+.krug_club_rbm{
+    fill:#27483A;
+    animation: krug_bal 3s ease-in-out infinite;
+
+}
+@keyframes krug {
+
+	0% {
+		fill:#27483A;
+	}
+	40% {
+        fill:#43B570;
+        
+	}
+    100% {
+		fill:#27483A;
+	}
+
+}
+@keyframes krug_mal {
+	10% {
+		fill:#27483A;
+	}
+    60% {
+		fill:#43B570;
+	}
+    100% {
+		fill:#27483A;
+	}
+}
+@keyframes krug_bal {
+	20% {
+		fill:#27483A;
+	}
+	80% {
+		fill:#43B570;
+	}
+    100% {
+		fill:#27483A;
+	}
+}
+.headerPopupMenu{
+    @apply fixed transition duration-300 ease-in -translate-y-[60rem] top-0 bg-[#003F93] w-full min-h-96 z-50 px-20 text-white flex flex-col justify-between transition;
+    &___close{
+        @apply absolute right-5 top-5;
+    }
+    &___top{
+        @apply flex;
+        &__left{
+            @apply py-10;
+        }
+        &__right{
+           ul{
+           li{
+            a{
+                @apply uppercase;
+            }
+           }
+           }
+        }
+    }
+    &___bottom{
+        @apply hidden lg:flex justify-between items-center py-5 text-[20px];
+        &__social{
+            @apply flex justify-between items-center list-none;
+            li{
+                @apply px-4;
+            }
+            
+        }
+    }
+}
+.headerPopupMenu.open{
+    @apply translate-y-0;
+}
+
+.headerPopupMenu___close{
+    @apply cursor-pointer hover:rotate-180 transition duration-500 z-10;
+}
+
+.headerPopupMenu___top__left{
+    @apply hidden lg:flex;
+    svg{
+        use{
+            fill: #fff;
+        }
+    }
+}
+.headerPopupMenu___bottom__social{
+    
+    li{
+        a{
+            svg{
+                use{
+                    fill: #fff;
+                }
+            }
+        }
+    }
+}
+.mobileHeader___social{
+    @apply z-50;
+    li{
+        a{
+            svg{
+                use{
+                    fill: #1B1C24;
+                }
+            }
+        }
+    }
+}
+.mobileHeader___social{
+    @apply z-50;
+    li:hover{
+        a{
+            svg{
+                use{
+                    fill: #055ED5;
+                }
+            }
+        }
+    }
+}

@@ -1,3 +1,32 @@
-<section>
-    test
-</section>
+{% extends 'templates/default.twig' %}
+
+{% block title %}Example page{% endblock %}
+{% block page %}
+<div class="container mx-auto">
+    <div class="block2___content ">
+        <div class="block2___content__left">
+            <div class="block2___content__left__zag">
+Оставьте заявку на <span>первое
+бесплатное посещение</span>
+            </div>
+            <div class="block2___content__left_podzag">
+                Менеджер перезвонит в течении 10 минут
+            </div>
+            <div class="block2___content__left_form">
+                <form action="">
+                    <input type="text" placeholder="Ваше имя:">
+                    <input type="text" placeholder="Ваш телефон:">
+                    <input type="submit" value="отправить">
+                </form>
+                    <input type="checkbox" id="scales" name="scales" checked />
+    <label for="scales">Cогласен с условиями <a href="">политики конфиденциальности</a> данных</label>
+            </div>
+        </div>
+        <div class="block2___content__right">
+                <img src="./assets/image/girls2.png" alt="">
+        </div>
+</div>
+
+
+
+{% endblock %}

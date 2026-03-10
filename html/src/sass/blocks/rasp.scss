@@ -1,0 +1,18 @@
+.dey{
+  @apply  rounded-3xl text-center leading-5 px-4 w-[12%] flex items-center flex-col justify-center;
+}
+.active{
+  @apply bg-[#003f93]  rounded-3xl text-center leading-4;
+}
+table.ras tr:nth-child(1n) {
+  @apply bg-[#ffffff];
+}
+table.ras tr:nth-child(2n) {
+  @apply bg-[#f8f8f8] ;
+}
+table.ras tr td{
+  @apply text-center;
+}
+.z{
+  @apply m-2 p-2 rounded-xl border-solid border-2 hover:border-[#003f93] cursor-pointer;
+}

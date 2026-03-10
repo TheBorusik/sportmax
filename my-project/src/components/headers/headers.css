@@ -1,0 +1,130 @@
+@tailwind base;
+
+@tailwind components;
+
+@tailwind utilities;
+
+
+
+.head{
+    background: #1B1C24;
+    @apply w-full md:h-24 fixed h-20;
+    
+}
+.mobileHeader{
+    margin-top: 6rem;
+}
+.social{
+    @apply list-none flex justify-around items-center w-full;
+}
+.nav{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+}
+.menu_btn{
+    color: #fff;
+    font-weight: bold;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 24px;
+    transition: all 0.5s ease-in-out;
+
+}
+.menu_btn .e{
+height: 21px;
+width: 18px;
+display: flex;margin-left: 4px;margin-right: 4px;
+justify-content:space-around;
+align-items: center;
+flex-direction: column;
+transition: all 0.2s ease-in-out;
+    
+}
+.menu_btn .e span{
+    background: #003F93;
+    height: 3px;
+    width: 100%;
+    display: block;
+    font-weight: bold;
+    
+}
+.menu_btn .e:hover span{
+    background: #055ED5;
+    height: 3px;
+    width: 100%;
+    display: block;
+    font-weight: bold;
+    
+}
+.menu_btn:hover .e{
+    transform: rotate(90deg);
+}
+.time_text{
+    @apply flex justify-start items-start flex-col;
+}
+.krug_club_m{
+    fill:#27483A;
+    animation: krug 3s ease-in infinite;
+}
+.krug_club_lm{
+    fill:#27483A;
+    animation: krug_mal 3s ease-in-out infinite;
+
+}
+.krug_club_lbm{
+    fill:#27483A;
+    animation: krug_bal 3s ease-in-out infinite;
+
+}
+.krug_club_rm{
+    fill:#27483A;
+    animation: krug_mal 3s ease-in-out infinite;
+
+}
+.krug_club_rbm{
+    fill:#27483A;
+    animation: krug_bal 3s ease-in-out infinite;
+
+}
+@keyframes krug {
+
+	0% {
+		fill:#27483A;
+	}
+	40% {
+        fill:#43B570;
+        
+	}
+    100% {
+		fill:#27483A;
+	}
+
+}
+@keyframes krug_mal {
+	10% {
+		fill:#27483A;
+	}
+    60% {
+		fill:#43B570;
+	}
+    100% {
+		fill:#27483A;
+	}
+}
+@keyframes krug_bal {
+	20% {
+		fill:#27483A;
+	}
+	80% {
+		fill:#43B570;
+	}
+    100% {
+		fill:#27483A;
+	}
+}
+.phone{
+    background: linear-gradient(90deg, #0b234900 33%, #1B1C24 66%, #1B1C24);
+}

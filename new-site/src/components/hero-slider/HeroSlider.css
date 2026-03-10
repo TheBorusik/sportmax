@@ -1,0 +1,33 @@
+/* Плавный кроссфейд фона с лёгким zoom-эффектом */
+.hero-slider__slide-bg {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: scale(1.03);
+  transition:
+    opacity 0.7s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+  pointer-events: none;
+}
+
+.hero-slider__slide-bg--active {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: none;
+}
+
+/* Анимация появления текста при смене слайда */
+.hero-slider__content-animate {
+  animation: heroSlideIn 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes heroSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

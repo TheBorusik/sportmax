@@ -1,0 +1,67 @@
+/* HeaderOnline: анимированные круги "сейчас в клубе" */
+
+.krug_club_m {
+  fill: #27483a;
+  -webkit-animation: krug 3s ease-in infinite;
+  animation: krug 3s ease-in infinite;
+}
+
+.krug_club_lm {
+  fill: #27483a;
+  -webkit-animation: krug_mal 3s ease-in-out infinite;
+  animation: krug_mal 3s ease-in-out infinite;
+}
+
+.krug_club_lbm {
+  fill: #27483a;
+  -webkit-animation: krug_bal 3s ease-in-out infinite;
+  animation: krug_bal 3s ease-in-out infinite;
+}
+
+.krug_club_rm {
+  fill: #27483a;
+  -webkit-animation: krug_mal 3s ease-in-out infinite;
+  animation: krug_mal 3s ease-in-out infinite;
+}
+
+.krug_club_rbm {
+  fill: #27483a;
+  -webkit-animation: krug_bal 3s ease-in-out infinite;
+  animation: krug_bal 3s ease-in-out infinite;
+}
+
+@-webkit-keyframes krug {
+  0% { fill: #27483a; }
+  40% { fill: #43b570; }
+  100% { fill: #27483a; }
+}
+
+@keyframes krug {
+  0% { fill: #27483a; }
+  40% { fill: #43b570; }
+  100% { fill: #27483a; }
+}
+
+@-webkit-keyframes krug_mal {
+  10% { fill: #27483a; }
+  60% { fill: #43b570; }
+  100% { fill: #27483a; }
+}
+
+@keyframes krug_mal {
+  10% { fill: #27483a; }
+  60% { fill: #43b570; }
+  100% { fill: #27483a; }
+}
+
+@-webkit-keyframes krug_bal {
+  20% { fill: #27483a; }
+  80% { fill: #43b570; }
+  100% { fill: #27483a; }
+}
+
+@keyframes krug_bal {
+  20% { fill: #27483a; }
+  80% { fill: #43b570; }
+  100% { fill: #27483a; }
+}

@@ -1,0 +1,89 @@
+.block2___content{
+    background-image: url("../assets/image/bg-16.png ");
+    @apply h-[32rem] rounded-2xl flex justify-between items-center mt-20 overflow-hidden;
+    &__left{
+        @apply w-3/5 pl-20;
+        &__zag{
+            @apply text-white text-6xl;
+            span{
+                @apply font-bold;
+            }
+        }
+        &_podzag{
+            @apply text-white text-2xl mt-6;
+        }
+        &_form{
+            @apply mt-12;
+            form{
+                input{
+                    @apply h-16 rounded-2xl px-4 text-black;
+                }
+                input[type="submit"]{
+                    @apply h-16 px-12 rounded-2xl bg-[#003F93] text-white uppercase font-bold transition-colors transition ease-in-out delay-150 cursor-pointer;
+                }
+                input[type="submit"]:hover{
+                    @apply h-16 px-12 rounded-2xl bg-[#FF1F00] text-white uppercase font-bold;
+                }
+                input:nth-child(2){
+                    @apply mx-4;
+                }
+            }
+            input[type="checkbox"]{
+                @apply mt-12;
+            }
+            label{
+                @apply text-white text-xs;
+                a{
+                    @apply text-[#003F93];
+                }
+            }
+        }
+    }
+    &__right{
+        @apply h-full pr-20 m-0;
+    }
+}
+@media (max-width: 1024px) {
+    .block2___content{
+        @apply h-[34rem] rounded-2xl flex flex-wrap ;
+        &__left{
+            @apply w-full p-8;
+            &__zag{
+                @apply text-white text-2xl;
+                span{
+                    @apply font-bold;
+                }
+            }
+            &_podzag{
+                @apply text-white text-xl mt-6;
+            }
+            &_form{
+                @apply mt-6;
+                form{
+                    input{
+                        @apply h-16 rounded-2xl w-full px-4;
+                    }
+                    input[type="submit"]{
+                        @apply h-16 px-12 rounded-2xl bg-[#003F93] text-white uppercase font-bold;
+                    }
+                    
+                    input:nth-child(2){
+                        @apply mx-0 my-2;
+                    }
+                }
+                input[type="checkbox"]{
+                    @apply mt-6 text-center;
+                }
+                label{
+                    @apply text-white text-xs text-center;
+                    a{
+                        @apply text-[#003F93];
+                    }
+                }
+            }
+        }
+        &__right{
+            @apply hidden;
+        }
+    }
+}

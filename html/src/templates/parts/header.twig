@@ -1,0 +1,105 @@
+<header>
+   <section class="header">
+
+    {# Логотип #}
+    <div class="header___logo">
+        <a href="/"><img src="./assets/image/svg/logo.svg" alt="" /></a>
+    </div>
+    {# Онлайн в клубе #}
+    <div class="header___online">
+    {% include '../components/header/ClubTime.twig' %}
+    </div>
+    {# Колесо фартуны #}
+    <div data-open-modal="karusel" class="header___sale">
+        <div class="header___sale__row">
+            <div class="header___sale__row_img">
+            <a href="/"><img src="./assets/image/karusel.png" alt="" /></a>
+            </div>
+            <div class="header___sale__row_text">
+                <div class="header___sale__row_text--podzag">Испытай удачу. Получи приз</div>
+                <div class="header___sale__row_text--zag">Крутить колесо</div>
+            </div>
+        </div>
+    </div>
+    {# Телефон #}
+    <div class="header___phone">
+        <a href="">+7 <span class='text-[#003F93]'>495 </span> 120-36-39</a>
+    </div>
+    {# Кнопка Личный кабинет #}
+    <div class="header___lk">
+        <button  data-open-modal="feedback" class='flex justify-center items-center bg-[#003F93]  px-6 py-3 hover:bg-[#055ED5] text-[14px] rounded-full' >Личный кабинет</button>
+    </div>
+    {# Кнопка Меню #}
+    <div class="header___nav">
+    {% include '../components/header/nav.twig' %}
+    </div>
+
+   </section>
+   {# Для мобильной версии добавление к шапке #}
+   <section class="mobileHeader">
+
+   {# Социальные сети #}
+    <div class="mobileHeader___social">
+        <li><a href="https://wa.me/79774774307?text=%D0%9F%D1%80%D0%B8%D0%B2%D0%B5%D1%82!%20%F0%9F%91%8B%20%D0%A4%D0%B8%D1%82%D0%BD%D0%B5%D1%81%20%D0%BA%D0%BB%D1%83%D0%B1%20%D0%A1%D0%BF%D0%BE%D1%80%D1%82%D0%BC%D0%B0%D0%BA%D1%81" alt="whatsapp">
+            <svg width="40" height="40">
+                <use xlink:href="/assets/image/sprite.svg#whatsapp"></use>
+            </svg>
+        </a></li>
+        <li><a href="https://t.me/+79774774307" alt="telegram">
+            <svg width="40" height="40">
+                <use xlink:href="/assets/image/sprite.svg#telegram"></use>
+            </svg>
+        </a></li>
+        <li><a href="https://vk.com/sportmax.krasnogorsk" alt="vk">
+            <svg width="40" height="40">
+                <use xlink:href="/assets/image/sprite.svg#vk"></use>
+            </svg>
+        </a></li>
+    </div>
+    {# Онлайн в клубе на мобильной версии #}
+    <div class="mobileHeader___online">
+        {% include '../components/header/ClubTime.twig' %}
+    </div>
+
+   </section>
+</header>
+ <div class="headerPopupMenu transform">
+    <div class="headerPopupMenu___close">
+        <svg width="50" height="50">
+                    <use xlink:href="/assets/image/sprite.svg#icon-close-wite"></use>
+        </svg>
+    </div>
+    <div class="headerPopupMenu___top">
+        <div class="headerPopupMenu___top__left">
+                <svg>
+                    <use xlink:href="/assets/image/sprite.svg#Nav"></use>
+                </svg>
+        </div>
+        <div class="headerPopupMenu___top__right w-full">
+            <ul class=" menu-ul p-20 flex justify-center text-[20px] [nth-child(4)]:opacity-25 flex-wrap">
+                
+            </ul>
+        </div>
+    </div>
+    <div class="headerPopupMenu___bottom">
+    <div class="headerPopupMenu___bottom__email"><a href="email:info@sportmax.com.ru">info@sportmax.com.ru</a></div>
+    <div class="headerPopupMenu___bottom__social">
+    <li><a href="https://vk.com/sportmax.krasnogorsk">
+        <svg width="40" height="40">
+            <use xlink:href="/assets/image/sprite.svg#vk"></use>
+        </svg>
+    </a></li>
+    <li><a href="https://t.me/+79774774307">
+        <svg width="40" height="40">
+            <use xlink:href="/assets/image/sprite.svg#telegram"></use>
+        </svg>
+    </a></li>
+    <li><a href="https://wa.me/79774774307?text=%D0%9F%D1%80%D0%B8%D0%B2%D0%B5%D1%82!%20%F0%9F%91%8B%20%D0%A4%D0%B8%D1%82%D0%BD%D0%B5%D1%81%20%D0%BA%D0%BB%D1%83%D0%B1%20%D0%A1%D0%BF%D0%BE%D1%80%D1%82%D0%BC%D0%B0%D0%BA%D1%81">
+        <svg width="40" height="40">
+            <use xlink:href="/assets/image/sprite.svg#whatsapp"></use>
+        </svg>
+    </a></li>
+    </div>
+    <div class="headerPopupMenu___bottom__map"><a href="">г. Красногорск Авангардная д. 3</a></div>
+    </div>
+ </div>

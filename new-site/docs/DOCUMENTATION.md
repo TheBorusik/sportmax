@@ -99,21 +99,224 @@ images: {
 - Chrome, Firefox, Safari — получают AVIF или WebP
 - Старые браузеры — оригинал (JPEG/PNG)
 
-### Шаг 6: BEM
+---
 
-**Block Element Modifier:**
-- `block` — блок (`card`, `header`)
-- `block__element` — элемент (`card__title`)
-- `block--modifier` — модификатор (`card--active`)
+## 3. Описание установленных библиотек
 
-Функции в `src/lib/bem.ts`:
-- `block(name)` — класс блока
-- `block(name, { mod: true })` — блок с модификаторами
-- `element(block, elem)` — элемент блока
+### axios
+
+**Назначение:** HTTP-клиент для запросов к API.
+
+**Работа с axios:**
+
+Используйте готовый инстанс из `src/lib/axios.ts` (учитывает `NEXT_PUBLIC_API_URL`):
+
+```ts
+import { api } from "@/lib/axios";
+
+const { data } = await api.get("/users");
+await api.post("/users", { name: "Иван" });
+```
 
 ---
 
-## 3. Структура и чистый код
+### Prettier
+
+**Назначение:** Форматирование кода (отступы, кавычки, точки с запятой).
+
+**Использование:**
+
+```bash
+npm run format
+```
+
+Конфиг — `.prettierrc`. Для интеграции с ESLint — `eslint-config-prettier`.
+
+---
+
+### react-hook-form
+
+**Назначение:** Работа с формами: валидация, управление полями, минимум ре-рендеров.
+
+**Пример с zod:**
+
+```tsx
+"use client";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+
+const schema = z.object({
+  email: z.string().email(),
+  password: z.string().min(6),
+});
+
+type FormData = z.infer<typeof schema>;
+
+export function LoginForm() {
+  const { register, handleSubmit, formState: { errors } } = useForm<FormData>({
+    resolver: zodResolver(schema),
+  });
+
+  const onSubmit = (data: FormData) => console.log(data);
+
+  return (
+    <form onSubmit={handleSubmit(onSubmit)}>
+      <input {...register("email")} />
+      {errors.email?.message}
+      <input type="password" {...register("password")} />
+      {errors.password?.message}
+      <button type="submit">Войти</button>
+    </form>
+  );
+}
+```
+
+Используется связка с `@hookform/resolvers` (установлен в проекте).
+
+---
+
+### zod
+
+**Назначение:** Схемы и валидация данных с выводом типов TypeScript.
+
+```ts
+import { z } from "zod";
+
+const UserSchema = z.object({
+  id: z.number(),
+  name: z.string(),
+  email: z.string().email(),
+});
+
+type User = z.infer<typeof UserSchema>;
+
+const data = UserSchema.parse(response); // валидация + типы
+```
+
+---
+
+### zustand
+
+**Назначение:** Лёгкий стейт-менеджер без провайдеров.
+
+**Пример store:**
+
+```ts
+import { create } from "zustand";
+
+interface CounterStore {
+  count: number;
+  increment: () => void;
+}
+
+export const useCounterStore = create<CounterStore>((set) => ({
+  count: 0,
+  increment: () => set((s) => ({ count: s.count + 1 })),
+}));
+```
+
+В компоненте:
+
+```tsx
+const { count, increment } = useCounterStore();
+```
+
+---
+
+### lucide-react
+
+**Назначение:** Набор иконок для React.
+
+```tsx
+import { Heart, Settings, ChevronRight } from "lucide-react";
+
+<Heart size={24} className="text-red-500" />
+<Settings strokeWidth={1.5} />
+```
+
+---
+
+### @tanstack/react-query
+
+**Назначение:** Управление серверным состоянием: кеш, фоновое обновление, retry.
+
+**Настройка:** обёртка `Providers` в `layout.tsx` уже подключена.
+
+**Пример использования:**
+
+```tsx
+"use client";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+
+function UserList() {
+  const { data, isLoading, error } = useQuery({
+    queryKey: ["users"],
+    queryFn: () => fetch("/api/users").then((r) => r.json()),
+  });
+
+  const queryClient = useQueryClient();
+  const mutation = useMutation({
+    mutationFn: (newUser) => fetch("/api/users", {
+      method: "POST",
+      body: JSON.stringify(newUser),
+    }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["users"] }),
+  });
+
+  if (isLoading) return <div>Загрузка...</div>;
+  return <ul>{data?.map((u) => <li key={u.id}>{u.name}</li>)}</ul>;
+}
+```
+
+---
+
+### ENV (переменные окружения)
+
+**Назначение:** Конфигурация API URL, ключей и т.д.
+
+Next.js поддерживает `.env`, `.env.local`, `.env.production` без доп. пакетов.
+
+Правила:
+- `NEXT_PUBLIC_*` — доступны в браузере
+- без префикса — только на сервере
+
+Пример `.env.local`:
+
+```
+NEXT_PUBLIC_API_URL=https://api.example.com
+NEXT_PUBLIC_WS_URL=wss://ws.example.com
+```
+
+Шаблон — `.env.example` (не содержит секретов).
+
+---
+
+### WebSocket
+
+**Назначение:** Ожидание в реальном времени (уведомления, чат и т.д.).
+
+Используется нативный API + хук `src/hooks/useWebSocket.ts`:
+
+```tsx
+"use client";
+import { useWebSocket } from "@/hooks/useWebSocket";
+
+const wsUrl = process.env.NEXT_PUBLIC_WS_URL ?? "ws://localhost:3001";
+
+export function LiveFeed() {
+  const { readyState } = useWebSocket(wsUrl, {
+    onMessage: (e) => console.log(JSON.parse(e.data)),
+    onOpen: () => console.log("Подключено"),
+  });
+
+  return <div>Статус: {readyState === WebSocket.OPEN ? "online" : "offline"}</div>;
+}
+```
+
+---
+
+## 4. Структура и чистый код
 
 ### Папки
 
@@ -129,20 +332,10 @@ src/
 1. **Один компонент — один файл** (или папка с index.tsx)
 2. **Типизация** — явные интерфейсы для пропсов и данных
 3. **Без магии** — предсказуемые имена и структура
-4. **BEM** — для классов в разметке
-
-### Пример BEM в JSX
-
-```tsx
-<div className={block("card", { active: true })}>
-  <h2 className={element("card", "title")}>Заголовок</h2>
-  <p className={element("card", "text")}>Текст</p>
-</div>
-```
 
 ---
 
-## 4. Добавление новых страниц
+## 5. Добавление новых страниц
 
 1. Создать папку в `src/app/`:
    - `src/app/about/page.tsx` → маршрут `/about`
@@ -151,7 +344,7 @@ src/
 
 ---
 
-## 5. Добавление Swiper-слайдера
+## 6. Добавление Swiper-слайдера
 
 1. Создать клиентский компонент (`"use client"`).
 2. Импортировать Swiper и нужные модули.
@@ -161,7 +354,7 @@ src/
 
 ---
 
-## 6. Работа с изображениями
+## 7. Работа с изображениями
 
 Использовать `next/image`:
 
@@ -180,11 +373,14 @@ import Image from "next/image";
 
 ---
 
-## 7. Проверка и форматирование
+## 8. Проверка и форматирование
 
 ```bash
 # ESLint
 npm run lint
+
+# Prettier (форматирование кода)
+npm run format
 ```
 
-Перед коммитом желательно прогонять `npm run lint` и убедиться, что `npm run build` завершается без ошибок.
+Перед коммитом желательно прогонять `npm run lint`, `npm run format` и убедиться, что `npm run build` завершается без ошибок.

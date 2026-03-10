@@ -1,0 +1,128 @@
+// Vendor
+// ---------------------------------
+
+// Swiper 10.2.0
+@import "vendor/swiper";
+
+// Tailwind
+// ---------------------------------
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+// Global
+// ---------------------------------
+
+@import "variables";
+@import "mixins";
+@import "global/utils";
+
+// Blocks
+// ---------------------------------
+@import "common";
+@import "blocks/btn";
+@import "blocks/modal";
+@import "blocks/header";
+@import "blocks/rasp";
+@import "blocks/trener";
+@import "blocks/block2";
+@import "blocks/blockv";
+// ---------------------------------
+
+// ❗ обязательно используйте mixin hover-focus для отключения ховеров на тач устройствах
+
+/* @mixin hover-focus {
+    @media (hover: hover) {
+      &:hover:not(.focus-visible) {
+        @content;
+      }
+    }
+
+    &.focus-visible:focus {
+      @content;
+    }
+  }
+*/
+/*  @include hover-focus {
+      opacity: 0.8;
+    }
+*/
+
+
+// адаптив пишем внутри каждого класса (смотрим container.scss)
+
+// для фикса проблем с vh на iOS в сборке подключен скрипт
+// используя vh на проекте задавайте их также как в примере в utils.scss
+*{
+  font-family: "Montserrat", sans-serif;
+}
+.NewsSwiper-slide__img{
+  @apply w-full h-full object-cover z-10 absolute top-0 left-0 overflow-hidden rounded-lg opacity-30;
+}
+.NewsSwiper-slide__data{
+  @apply absolute z-20;
+}
+.NewsSwiper-slide__zag{
+  @apply text-[24px] mt-12 font-bold absolute block z-20;
+}
+.NewsSwiper-slide__podzag{
+  @apply text-[16px] mt-24 absolute block z-20;
+}
+.NewsSwiper-slide__href{
+  @apply absolute bottom-5 right-8 z-20;
+}
+.swiper-scrollbar-drag{
+  @apply bg-[#003F93]
+}
+.dey{
+  @apply  rounded-3xl text-center leading-5 px-4 w-[12%] flex items-center flex-col justify-center;
+}
+.active{
+  @apply bg-[#003f93]  rounded-3xl text-center leading-4;
+}
+table.ras tr:nth-child(1n) {
+  @apply bg-[#ffffff];
+}
+table.ras tr:nth-child(2n) {
+  @apply bg-[#f8f8f8] ;
+}
+table.ras tr td{
+  @apply text-center;
+}
+.z{
+  @apply m-2 p-2 rounded-xl border-solid border-2 hover:border-[#003f93] cursor-pointer;
+}
+.headerPopupMenu___top__right ul li{
+  @apply p-4 text-center;
+}
+.headerPopupMenu___top__right ul li:hover a {
+  @apply p-0 text-[#F72585];
+}
+
+
+
+
+@media screen and (min-width: 960px){
+  .head-bg{
+    box-sizing: border-box;
+    animation: show 1.5s ease-in-out; /*Длительность анимации*/
+    animation-iteration-count: 1;
+    animation-fill-mode:forwards;
+    animation-delay: 2s;
+  }
+
+  @keyframes show{
+    0%{
+      transform: scale(1); /*Изначальное увеличение шейпа до начала анимации*/
+    }
+    100%{
+      transform: scale(0.9); /*Размер шейпа после проигрывания анимации*/
+    }
+  }
+}
+@media screen and (max-width: 960px) {
+  .head-bg{
+    margin-top: 50px;
+    padding: 10px;
+  }
+}

@@ -1,6 +1,6 @@
 # Sportmax — Next.js
 
-Современный проект на **Next.js 16**, **TypeScript**, **Tailwind CSS** и **Swiper** с методологией BEM и автоматической оптимизацией изображений.
+Современный проект на **Next.js 16**, **TypeScript**, **Tailwind CSS** и **Swiper** с автоматической оптимизацией изображений.
 
 ## Быстрый старт
 
@@ -19,6 +19,9 @@ npm run start
 
 # Проверка кода (ESLint)
 npm run lint
+
+# Форматирование (Prettier)
+npm run format
 ```
 
 После `npm run dev` откройте [http://localhost:3000](http://localhost:3000).
@@ -31,7 +34,12 @@ npm run lint
 | **TypeScript** | Типизация |
 | **Tailwind CSS** | Utility-first стили |
 | **Swiper** | Слайдеры и карусели |
-| **BEM** | Именование CSS-классов |
+| **axios** | HTTP-клиент |
+| **react-hook-form** + **zod** | Формы и валидация |
+| **zustand** | Стейт-менеджер |
+| **@tanstack/react-query** | Кеш и запросы к API |
+| **lucide-react** | Иконки |
+| **Prettier** | Форматирование кода |
 | **next/image** | Оптимизация картинок (WebP/AVIF) |
 
 ## Структура проекта
@@ -41,15 +49,15 @@ new-site/
 ├── src/
 │   ├── app/              # App Router (страницы, layout)
 │   │   ├── layout.tsx    # Корневой layout
+│   │   ├── providers.tsx # React Query Provider
 │   │   ├── page.tsx      # Главная страница
 │   │   └── globals.css   # Глобальные стили
 │   ├── components/       # React-компоненты
-│   │   └── example-slider/
-│   └── lib/              # Утилиты
-│       └── bem.ts        # BEM helpers
+│   ├── hooks/            # useWebSocket и др.
+│   └── lib/              # axios, утилиты
 ├── public/               # Статические файлы
+├── .env.example          # Шаблон переменных окружения
 ├── next.config.ts        # Конфиг Next.js
-├── tailwind.config.ts    # Конфиг Tailwind
 └── package.json
 ```
 
@@ -69,18 +77,6 @@ images: {
   formats: ["image/avif", "image/webp"],
 }
 ```
-
-## BEM
-
-Используется утилита `src/lib/bem.ts`:
-
-```ts
-block("card")                    // "card"
-block("card", { active: true })  // "card card--active"
-element("card", "title")         // "card__title"
-```
-
-Подробнее — в [docs/DOCUMENTATION.md](./docs/DOCUMENTATION.md).
 
 ## Документация
 

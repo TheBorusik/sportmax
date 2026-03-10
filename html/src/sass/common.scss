@@ -1,0 +1,14 @@
+b {
+  font-weight: 600;
+}
+
+.container {
+  max-width: 1600px;
+  padding: 0 15px;
+}
+
+@media (min-width: 1140px) {
+  .container {
+    padding: initial;
+  }
+}
