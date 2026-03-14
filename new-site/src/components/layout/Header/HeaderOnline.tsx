@@ -3,11 +3,13 @@ import "./HeaderOnline.css";
 interface HeaderOnlineProps {
   /** Количество людей в клубе. Приходит с API. По умолчанию 30 — пока данные не загружены. */
   count?: number;
+  /** Показывать на всех размерах экрана (для личного кабинета) */
+  alwaysVisible?: boolean;
 }
 
-export function HeaderOnline({ count = 5 }: HeaderOnlineProps) {
+export function HeaderOnline({ count = 5, alwaysVisible }: HeaderOnlineProps) {
   return (
-    <div className="header___online">
+    <div className={`header___online ${alwaysVisible ? "block" : "hidden lg:block"}`}>
       <div className="time flex justify-center items-center">
         <div className="time--icon">
           <svg width="30" height="19" viewBox="0 0 30 19" fill="none" id="krug" className="krug_club" xmlns="http://www.w3.org/2000/svg"> 

@@ -322,9 +322,15 @@ export function LiveFeed() {
 
 ```
 src/
-├── app/          # Роутинг и layout
-├── components/   # UI-компоненты
-└── lib/          # Утилиты и хелперы
+├── app/              # Роутинг и layout
+│   ├── cabinet/      # Личный кабинет (авторизация, dashboard)
+│   └── ...
+├── components/       # UI-компоненты
+│   ├── cabinet/      # Компоненты кабинета
+│   └── layout/       # Header, навигация
+├── stores/           # Zustand stores (authStore)
+├── lib/              # Утилиты и хелперы
+└── hooks/            # Хуки (useWebSocket)
 ```
 
 ### Правила
@@ -387,6 +393,18 @@ npm run format
 
 ---
 
-## 9. Связанные документы
+## 9. Личный кабинет
 
-- **[GitLab + Cursor](GITLAB_CURSOR.md)** — работа с GitLab в связке с Cursor: настройка, ежедневные команды, решение проблем.
+Полная документация по системе личного кабинета — **[CABINET.md](./CABINET.md)**.
+
+Кратко:
+- Авторизация по телефону (`react-phone-number-input`, Zustand + sessionStorage)
+- Dashboard: расписание, тренеры, абонемент, QR-код, профиль
+- Защита маршрутов: редирект на `/cabinet` при отсутствии сессии
+
+---
+
+## 10. Связанные документы
+
+- **[CABINET.md](./CABINET.md)** — личный кабинет: структура, страницы, авторизация
+- **[GitLab + Cursor](GITLAB_CURSOR.md)** — работа с GitLab в связке с Cursor: настройка, ежедневные команды, решение проблем

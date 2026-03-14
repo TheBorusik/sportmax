@@ -30,7 +30,7 @@ export function HeroSlider() {
   const slide = slides[activeIndex];
 
   return (
-    <section className="hero-slider relative min-h-[1080px] w-full overflow-hidden bg-[#1b1c24]">
+    <section className="hero-slider relative min-h-[900px] w-full overflow-hidden bg-[#1b1c24]">
       {/* Фоновые изображения — плавный кроссфейд + лёгкий zoom */}
       <div className="hero-slider__bg absolute inset-0 z-0">
         {slides.map((s, i) => (
@@ -60,8 +60,8 @@ export function HeroSlider() {
       </div>
 
       <div className="hero-slider__content relative z-10 flex min-h-[900px] w-full flex-col lg:flex-row lg:items-center lg:justify-between">
-        {/* Левая колонка: иконки — от нижнего края 5%, отступ слева как у header (140px на xl) */}
-        <div className="absolute bottom-[5%] left-6 z-20 flex flex-row gap-3 lg:left-12 lg:flex-col lg:gap-5 xl:left-[60px]">
+        {/* Иконки: мобила — по центру внизу под кнопкой; десктоп — слева */}
+        <div className="absolute bottom-4 left-1/2 z-20 flex -translate-x-1/2 flex-row justify-center gap-3 lg:bottom-[5%] lg:left-12 lg:translate-x-0 lg:flex-col lg:gap-5 xl:left-[60px]">
           {slides.map((s, i) => {
             const Icon = s.icon;
             return (
@@ -86,7 +86,7 @@ export function HeroSlider() {
         {/* Центр: заголовок и подзаголовок — плавное появление */}
         <div
           key={activeIndex}
-          className="hero-slider__content-animate flex flex-1 flex-col justify-center pl-6 pr-6 pt-32 pb-16 lg:pl-56 lg:pt-24 xl:pl-72"
+          className="hero-slider__content-animate flex flex-1 flex-col justify-center pl-6 pr-6 pt-20 pb-16 lg:pl-56 lg:pt-24 xl:pl-72"
         >
           <h1 className="text-4xl font-medium text-white md:text-5xl lg:text-[64px]">
             {slide.title}

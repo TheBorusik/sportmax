@@ -20,7 +20,7 @@ interface HeaderPopupMenuProps {
 export function HeaderPopupMenu({ isOpen, onClose }: HeaderPopupMenuProps) {
   return (
     <div
-      className={`header-popup header-popup__wrapper fixed top-0 left-0 w-full min-h-screen bg-[#003F93] z-50 px-6 lg:px-20 py-8 text-white transition-transform duration-300 ease-in-out -translate-y-full ${isOpen ? "translate-y-0" : ""}`}
+      className={`header-popup header-popup__wrapper fixed inset-0 z-50 flex flex-col bg-[#003F93] px-6 py-8 text-white transition-transform duration-300 ease-in-out lg:px-20 -translate-y-full ${isOpen ? "translate-y-0" : ""}`}
     >
       <button
         type="button"

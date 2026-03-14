@@ -3,7 +3,7 @@ import Image from "next/image";
 
 export function HeaderLogo() {
   return (
-    <div className="header__logo">
+    <div className="header__logo col-start-1 row-start-1 flex items-center self-center lg:col-start-auto lg:row-start-auto lg:self-auto">
       <Link href="/" className="header__logo-link">
         <Image
           src="/logo.svg"

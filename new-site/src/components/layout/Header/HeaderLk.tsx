@@ -1,12 +1,15 @@
 "use client";
 
 import Link from "next/link";
+import { useAuthStore } from "@/stores/authStore";
 
 export function HeaderLk() {
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+
   return (
     <div className="header__lk hidden lg:flex justify-center items-center">
       <Link
-        href="/cabinet"
+        href={isAuthenticated ? "/cabinet/dashboard" : "/cabinet"}
         className="header__lk-btn flex justify-center items-center gap-2 bg-[#003F93] px-6 py-3  hover:bg-[#055ED5] text-white text-xs font-medium uppercase rounded-[39px] transition-colors"
       >
         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="22" viewBox="0 0 20 22" fill="none">

@@ -1,0 +1,313 @@
+{
+  "accessors": [
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 26312,
+      "max": [
+        0.5976232886314392,
+        0.13201142847537994,
+        1.4264644384384155
+      ],
+      "min": [
+        -0.5976232290267944,
+        -0.15630275011062622,
+        -0.004032330587506294
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 2,
+      "byteOffset": 315744,
+      "componentType": 5126,
+      "count": 26312,
+      "max": [
+        0.9998528361320496,
+        0.9998289346694946,
+        0.9963330626487732
+      ],
+      "min": [
+        -0.9998524785041809,
+        -0.9999421834945679,
+        -0.9997332692146301
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 26312,
+      "max": [
+        0.9868566393852234,
+        0.9904642105102539
+      ],
+      "min": [
+        0.024360571056604385,
+        0.009924761950969696
+      ],
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 0,
+      "componentType": 5125,
+      "count": 38892,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 2,
+      "byteOffset": 631488,
+      "componentType": 5126,
+      "count": 13582,
+      "max": [
+        0.08141659200191498,
+        0.09093411266803741,
+        1.6527881622314453
+      ],
+      "min": [
+        -0.08141659945249557,
+        -0.10463392734527588,
+        1.3691661357879639
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 2,
+      "byteOffset": 794472,
+      "componentType": 5126,
+      "count": 13582,
+      "max": [
+        0.9994058609008789,
+        0.9980751276016235,
+        0.9993855953216553
+      ],
+      "min": [
+        -0.9994058609008789,
+        -0.9999617338180542,
+        -0.9999008178710938
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 1,
+      "byteOffset": 210496,
+      "componentType": 5126,
+      "count": 13582,
+      "max": [
+        0.99658203125,
+        0.9980602264404297
+      ],
+      "min": [
+        0.0023193359375,
+        0.00390625
+      ],
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 0,
+      "byteOffset": 155568,
+      "componentType": 5125,
+      "count": 19260,
+      "type": "SCALAR"
+    }
+  ],
+  "asset": {
+    "extras": {
+      "author": "Sanket Pushkar (https://sketchfab.com/SANKETPUSHKAR)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/fortnite-style-male-base-mesh-44d17ce110924a318424965ad4a45b96",
+      "title": "Fortnite Style Male Base Mesh"
+    },
+    "generator": "Sketchfab-16.95.0",
+    "version": "2.0"
+  },
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteLength": 232608,
+      "name": "floatBufferViews",
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteLength": 319152,
+      "byteOffset": 232608,
+      "byteStride": 8,
+      "name": "floatBufferViews",
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 957456,
+      "byteOffset": 551760,
+      "byteStride": 12,
+      "name": "floatBufferViews",
+      "target": 34962
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 1509216,
+      "uri": "scene.bin"
+    }
+  ],
+  "materials": [
+    {
+      "doubleSided": true,
+      "name": "Body",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.214037,
+          0.214037,
+          0.214037,
+          1.0
+        ],
+        "metallicFactor": 0.0,
+        "roughnessFactor": 0.9606229374643787
+      }
+    },
+    {
+      "doubleSided": true,
+      "name": "Head",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.214037,
+          0.214037,
+          0.214037,
+          1.0
+        ],
+        "metallicFactor": 0.0,
+        "roughnessFactor": 0.9606497763275454
+      }
+    }
+  ],
+  "meshes": [
+    {
+      "name": "Base_Mesh_Body_0",
+      "primitives": [
+        {
+          "attributes": {
+            "NORMAL": 1,
+            "POSITION": 0,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3,
+          "material": 0,
+          "mode": 4
+        }
+      ]
+    },
+    {
+      "name": "Base_Mesh_Head_0",
+      "primitives": [
+        {
+          "attributes": {
+            "NORMAL": 5,
+            "POSITION": 4,
+            "TEXCOORD_0": 6
+          },
+          "indices": 7,
+          "material": 1,
+          "mode": 4
+        }
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "children": [
+        1
+      ],
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        2.220446049250313e-16,
+        -1.0,
+        0.0,
+        0.0,
+        1.0,
+        2.220446049250313e-16,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "name": "Sketchfab_model"
+    },
+    {
+      "children": [
+        2
+      ],
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        -1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "name": "30d7ed31b9344f74819e66fbfcd34224.fbx"
+    },
+    {
+      "children": [
+        3
+      ],
+      "name": "RootNode"
+    },
+    {
+      "children": [
+        4,
+        5
+      ],
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        -1.6292067939183141e-07,
+        -0.9999999999999868,
+        0.0,
+        0.0,
+        0.9999999999999868,
+        -1.6292067939183141e-07,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "name": "Base_Mesh"
+    },
+    {
+      "mesh": 0,
+      "name": "Base_Mesh_Body_0"
+    },
+    {
+      "mesh": 1,
+      "name": "Base_Mesh_Head_0"
+    }
+  ],
+  "scene": 0,
+  "scenes": [
+    {
+      "name": "Sketchfab_Scene",
+      "nodes": [
+        0
+      ]
+    }
+  ]
+}

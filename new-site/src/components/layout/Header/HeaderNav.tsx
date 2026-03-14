@@ -9,7 +9,7 @@ export function HeaderNav() {
 
   return (
     <>
-      <div className="header__nav flex justify-end items-center">
+      <div className="header__nav col-start-2 row-start-1 flex items-center justify-end self-center lg:col-start-auto lg:row-start-auto lg:self-auto">
         <button
           type="button"
           onClick={() => setIsOpen(true)}
