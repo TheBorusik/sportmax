@@ -16,6 +16,8 @@
     "@react-three/drei": "^10.7.7",
     "@react-three/fiber": "^9.5.0",
     "@tanstack/react-query": "^5.90.21",
+    "@theborusik/ws": "^0.0.7",
+    "@theborusik/ws-react": "^0.0.9",
     "axios": "^1.13.6",
     "lucide-react": "^0.577.0",
     "next": "16.1.6",

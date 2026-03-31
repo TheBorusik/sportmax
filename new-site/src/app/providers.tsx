@@ -2,6 +2,8 @@
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState } from "react";
+import { WebSocketProvider, WebSocketStatusOverlays } from "@theborusik/ws-react";
+import { sportmaxWebSocketOverlays } from "@/components/websocket/websocket-overlays";
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(
@@ -16,6 +18,11 @@ export function Providers({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    <QueryClientProvider client={queryClient}>
+      <WebSocketProvider>
+        <WebSocketStatusOverlays components={sportmaxWebSocketOverlays} />
+        {children}
+      </WebSocketProvider>
+    </QueryClientProvider>
   );
 }
