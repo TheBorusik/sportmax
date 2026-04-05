@@ -1,18 +1,54 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { User, Search, Heart, ChevronRight, Star } from "lucide-react";
-import { personalTrainers, groupTrainers } from "@/lib/trainersData";
+import { trainerToLegacyTrainer } from "@/lib/cabinetUi";
+import type { Trainer as LegacyTrainer } from "@/lib/trainersData";
+import { groupTrainers, personalTrainers } from "@/lib/trainersData";
+import type { Trainer as WsTrainer } from "@/lib/ws-api-models";
+import { useApi } from "@/lib/ws-api";
 
 export default function TrainersPage() {
+  const api = useApi();
   const [search, setSearch] = useState("");
+  const [personal, setPersonal] = useState<LegacyTrainer[]>(personalTrainers);
+  const [group, setGroup] = useState<LegacyTrainer[]>(groupTrainers);
 
-  const filteredPersonal = personalTrainers.filter(
-    (t) =>
-      t.name.toLowerCase().includes(search.toLowerCase()) ||
-      t.specialization.toLowerCase().includes(search.toLowerCase())
-  );
+  useEffect(() => {
+    if (!api) return;
+    let alive = true;
+    api
+      .trainerGetAll({ Limit: 500 })
+      .then((res) => {
+        if (!alive) return;
+        const rows = (res?.Trainers ?? [])
+          .map((t) => trainerToLegacyTrainer(t as WsTrainer, Number((t as WsTrainer).Id)))
+          .filter((x): x is LegacyTrainer => x != null);
+        const p = rows.filter((x) => x.isPersonal);
+        const g = rows.filter((x) => !x.isPersonal);
+        setPersonal(p.length > 0 ? p : personalTrainers);
+        setGroup(g.length > 0 ? g : groupTrainers);
+      })
+      .catch(() => {
+        if (!alive) return;
+        setPersonal(personalTrainers);
+        setGroup(groupTrainers);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [api]);
+
+  const filteredPersonal = useMemo(() => {
+    const s = search.toLowerCase();
+    return personal.filter((t) => t.name.toLowerCase().includes(s) || t.specialization.toLowerCase().includes(s));
+  }, [personal, search]);
+
+  const filteredGroup = useMemo(() => {
+    const s = search.toLowerCase();
+    return group.filter((t) => t.name.toLowerCase().includes(s) || t.specialization.toLowerCase().includes(s));
+  }, [group, search]);
 
   return (
     <div className="p-4 pb-20 lg:p-8">
@@ -112,7 +148,7 @@ export default function TrainersPage() {
           <ChevronRight className="size-5 text-gray-500" />
         </Link>
         <div className="flex gap-4 overflow-x-auto pb-2">
-          {groupTrainers.map((trainer) => (
+          {filteredGroup.map((trainer) => (
             <Link
               key={trainer.id}
               href={`/cabinet/dashboard/trainers/${trainer.id}`}

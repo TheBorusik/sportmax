@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { Dumbbell, Wine, HeartPulse, Users, ArrowRight } from "lucide-react";
+import { Dumbbell, Wine, HeartPulse, Users } from "lucide-react";
 import { HeroSliderRight } from "./HeroSliderRight";
 import "./HeroSlider.css";
 

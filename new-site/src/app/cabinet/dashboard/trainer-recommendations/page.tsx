@@ -1,31 +1,74 @@
 "use client";
 
+import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ChevronLeft, Users, Check, MessageCircle } from "lucide-react";
-import { usePersonalTrainingStore } from "@/stores/personalTrainingStore";
-import { getTrainerById } from "@/lib/trainersData";
-
-const defaultRecommendations = [
-  "Разминайтесь 5–10 минут перед каждой тренировкой",
-  "Пейте воду до, во время и после занятий",
-  "Соблюдайте интервал 48 часов между силовыми тренировками одних групп мышц",
-  "Делайте растяжку после тренировки — это ускорит восстановление",
-  "Спите не менее 7 часов для лучших результатов",
-];
-
-const annaRecommendations = [
-  "Практикуйте йогу минимум 2 раза в неделю для устойчивого прогресса",
-  "Утром выполняйте лёгкую разминку и несколько асан на гибкость",
-  "После тренировки обязательно делайте шавасану 5–10 минут",
-  "Избегайте плотного приёма пищи за 1,5–2 часа до занятия",
-  "Сообщите тренеру о любых травмах или дискомфорте до начала",
-];
+import { trainerToLegacyTrainer, trainerRecommendationsForName } from "@/lib/cabinetUi";
+import type { Trainer as WsTrainer } from "@/lib/ws-api-models";
+import type { Trainer as LegacyTrainer } from "@/lib/trainersData";
+import { useApi } from "@/lib/ws-api";
 
 export default function TrainerRecommendationsPage() {
-  const { package: personalPackage } = usePersonalTrainingStore();
-  const trainer = personalPackage ? getTrainerById(personalPackage.trainerId) : null;
-  const recommendations = trainer?.name === "Анна Петрова" ? annaRecommendations : defaultRecommendations;
+  const api = useApi();
+  const [trainerId, setTrainerId] = useState<number | null>(null);
+  const [legacyTrainer, setLegacyTrainer] = useState<LegacyTrainer | null>(null);
+  const [avatarUrl, setAvatarUrl] = useState<string | undefined>(undefined);
+
+  useEffect(() => {
+    if (!api) return;
+    let alive = true;
+    api
+      .userPersonalTrainingPackageGet()
+      .then((r) => {
+        if (!alive) return;
+        const pk = r.Package;
+        if (!pk) {
+          setTrainerId(null);
+          return;
+        }
+        setTrainerId(Number(pk.TrainerId));
+      })
+      .catch(() => {
+        if (!alive) return;
+        setTrainerId(null);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [api]);
+
+  useEffect(() => {
+    if (!api || trainerId == null) return;
+    let alive = true;
+    api
+      .trainerGet({ Id: trainerId })
+      .then((r) => {
+        if (!alive) return;
+        const legacy = trainerToLegacyTrainer(r.Trainer as WsTrainer | undefined, trainerId);
+        setLegacyTrainer(legacy);
+        setAvatarUrl(r.Trainer?.AvatarUrl ? String(r.Trainer.AvatarUrl) : undefined);
+      })
+      .catch(() => {
+        if (!alive) return;
+        setLegacyTrainer(null);
+        setAvatarUrl(undefined);
+      });
+    return () => {
+      alive = false;
+      setLegacyTrainer(null);
+      setAvatarUrl(undefined);
+    };
+  }, [api, trainerId]);
+
+  const recommendations = useMemo(
+    () => trainerRecommendationsForName(legacyTrainer?.name ?? ""),
+    [legacyTrainer?.name],
+  );
+
+  const photoSrc =
+    avatarUrl ||
+    (legacyTrainer ? `https://picsum.photos/seed/${legacyTrainer.photoSeed}/200/200` : "");
 
   return (
     <div className="p-4 pb-24 lg:p-8">
@@ -42,74 +85,56 @@ export default function TrainerRecommendationsPage() {
           <Users className="size-6 text-[#003F93]" />
         </div>
         <div>
-          <h1 className="text-2xl font-bold text-white sm:text-3xl">
-            Рекомендации тренера
-          </h1>
-          <p className="text-sm text-gray-400">
-            Советы для эффективных тренировок
-          </p>
+          <h1 className="text-2xl font-bold text-white sm:text-3xl">Рекомендации тренера</h1>
+          <p className="text-sm text-gray-400">Советы для эффективных тренировок</p>
         </div>
       </div>
 
-      {/* Ваш тренер */}
-      {trainer && (
+      {legacyTrainer && trainerId != null ? (
         <Link
-          href={`/cabinet/dashboard/trainers/${trainer.id}`}
+          href={`/cabinet/dashboard/trainers/${legacyTrainer.id}`}
           className="mb-8 flex gap-4 overflow-hidden rounded-xl border border-white/10 bg-white/5 p-4 transition hover:border-white/20 hover:bg-white/10"
         >
           <div className="relative size-16 shrink-0 overflow-hidden rounded-xl bg-[#25262e]">
-            <Image
-              src={`https://picsum.photos/seed/${trainer.photoSeed}/200/200`}
-              alt={trainer.name}
-              fill
-              className="object-cover"
-              sizes="64px"
-              unoptimized
-            />
+            {photoSrc ? (
+              <Image src={photoSrc} alt={legacyTrainer.name} fill className="object-cover" sizes="64px" unoptimized />
+            ) : (
+              <div className="flex size-full items-center justify-center text-[10px] text-gray-500">Нет фото</div>
+            )}
           </div>
           <div className="min-w-0 flex-1">
             <p className="text-sm text-gray-400">Ваш тренер</p>
-            <p className="font-semibold text-white">{trainer.name}</p>
-            <p className="mt-1 text-sm text-[#003F93]">
-              Рекомендации для занятий {trainer.specialization.toLowerCase()}
-            </p>
-            <span className="mt-2 inline-block text-sm text-[#003F93]">
-              Подробнее о тренере →
-            </span>
+            <p className="font-semibold text-white">{legacyTrainer.name}</p>
+            {legacyTrainer.specialization ? (
+              <p className="mt-1 text-sm text-[#003F93]">{legacyTrainer.specialization}</p>
+            ) : (
+              <p className="mt-1 text-sm text-[#003F93]">Персональные рекомендации</p>
+            )}
           </div>
         </Link>
+      ) : (
+        <p className="mb-8 text-sm text-gray-500">
+          Персональный пакет не найден — рекомендации общие. Выберите тренера в разделе «Тренерский состав».
+        </p>
       )}
 
-      {/* Рекомендации */}
-      <section className="mb-8 rounded-xl border border-white/10 bg-white/5 p-6">
-        <h2 className="mb-4 text-lg font-semibold text-white">
-          {trainer ? "Рекомендации от вашего тренера" : "Общие рекомендации"}
-        </h2>
-        <ul className="space-y-3">
-          {recommendations.map((item, i) => (
-            <li key={i} className="flex items-start gap-3 text-gray-300">
-              <Check className="mt-0.5 size-5 shrink-0 text-emerald-400" />
-              {item}
-            </li>
-          ))}
-        </ul>
-      </section>
+      <div className="space-y-4">
+        {recommendations.map((text, i) => (
+          <div key={i} className="flex gap-3 rounded-xl border border-white/10 bg-white/5 p-4">
+            <Check className="mt-0.5 size-5 shrink-0 text-emerald-400" />
+            <p className="text-gray-300">{text}</p>
+          </div>
+        ))}
+      </div>
 
-      {/* Нет тренера */}
-      {!trainer && (
-        <div className="rounded-xl border border-[#003F93]/30 bg-[#003F93]/10 p-5">
+      <div className="mt-10 rounded-xl border border-[#003F93]/30 bg-[#003F93]/10 p-5">
+        <div className="flex items-start gap-3">
+          <MessageCircle className="size-5 shrink-0 text-[#003F93]" />
           <p className="text-sm text-gray-300">
-            Выберите персонального тренера, чтобы получать индивидуальные рекомендации под ваши цели и уровень подготовки.
+            Нужен индивидуальный план? Запишитесь на персональную тренировку в разделе «Тренерский состав».
           </p>
-          <Link
-            href="/cabinet/dashboard/trainers"
-            className="mt-3 inline-flex items-center gap-2 text-sm font-medium text-[#003F93] hover:underline"
-          >
-            <MessageCircle className="size-4" />
-            Выбрать тренера
-          </Link>
         </div>
-      )}
+      </div>
     </div>
   );
 }

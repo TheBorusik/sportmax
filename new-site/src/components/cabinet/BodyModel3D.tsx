@@ -107,6 +107,7 @@ type BodyModel3DProps = {
 };
 
 export function BodyModel3D({ gender = "male" }: BodyModel3DProps) {
+  void gender;
   return (
     <>
       <color attach="background" args={["#0d0e14"]} />

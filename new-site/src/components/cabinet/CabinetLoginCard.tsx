@@ -6,21 +6,43 @@ import Link from "next/link";
 import PhoneInput from "react-phone-number-input";
 import ru from "react-phone-number-input/locale/ru.json";
 import "react-phone-number-input/style.css";
-import { useAuthStore } from "@/stores/authStore";
+import { useAuth } from "@/lib/ws-api";
 
 /**
  * Карточка входа в личный кабинет
  */
 export function CabinetLoginCard() {
   const router = useRouter();
-  const login = useAuthStore((s) => s.login);
+  const api = useAuth();
+  const [mode, setMode] = useState<"email" | "phone">("email");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [phone, setPhone] = useState<string | undefined>();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState("");
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (phone) {
-      login(phone);
+    setError("");
+    setIsSubmitting(true);
+
+    try {
+      if (mode === "phone") {
+        throw new Error("Вход по телефону пока недоступен. Используйте почту и пароль.");
+      }
+
+      if (!api) {
+        throw new Error("Нет подключения к серверу. Попробуйте чуть позже.");
+      }
+      if (!email || !password) return;
+
+      await api.login(email, password);
       router.push("/cabinet/dashboard");
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Ошибка соединения при авторизации.";
+      setError(String(msg));
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -41,31 +63,88 @@ export function CabinetLoginCard() {
           </h1>
 
           <form onSubmit={handleSubmit} className="mt-8 space-y-6">
-            <div>
-              <label
-                htmlFor="phone"
-                className="mb-2 block text-base text-black"
+            <div className="grid grid-cols-2 gap-2 rounded-lg bg-[#F1F2F5] p-1">
+              <button
+                type="button"
+                onClick={() => setMode("email")}
+                className={[
+                  "h-10 rounded-md text-sm font-semibold transition-colors",
+                  mode === "email" ? "bg-white text-black shadow-sm" : "text-black/70 hover:text-black",
+                ].join(" ")}
               >
-                Ваш телефон:
-              </label>
-              <PhoneInput
-                id="phone"
-                international
-                defaultCountry="RU"
-                value={phone}
-                onChange={setPhone}
-                labels={ru as Record<string, string>}
-                locales={["ru"]}
-                placeholder="+ 7 (999) 999-99-99"
-                className="phone-input-cabinet"
-              />
+                По почте
+              </button>
+              <button
+                type="button"
+                onClick={() => setMode("phone")}
+                className={[
+                  "h-10 rounded-md text-sm font-semibold transition-colors",
+                  mode === "phone" ? "bg-white text-black shadow-sm" : "text-black/70 hover:text-black",
+                ].join(" ")}
+              >
+                По телефону
+              </button>
             </div>
+
+            {mode === "email" ? (
+              <div className="space-y-4">
+                <div>
+                  <label className="mb-2 block text-base text-black">Почта:</label>
+                  <div className="cabinet-input">
+                    <input
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="mail@example.com"
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="mb-2 block text-base text-black">Пароль:</label>
+                  <div className="cabinet-input">
+                    <input
+                      type="password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="Введите пароль"
+                      required
+                    />
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div>
+                <label htmlFor="phone" className="mb-2 block text-base text-black">
+                  Ваш телефон:
+                </label>
+                <PhoneInput
+                  id="phone"
+                  international
+                  defaultCountry="RU"
+                  value={phone}
+                  onChange={setPhone}
+                  labels={ru as Record<string, string>}
+                  locales={["ru"]}
+                  placeholder="+ 7 (999) 999-99-99"
+                  className="phone-input-cabinet"
+                />
+              </div>
+            )}
+
+            {error ? (
+              <div className="rounded-lg bg-red-500/10 px-4 py-3 text-sm text-red-600">
+                {error}
+              </div>
+            ) : null}
 
             <button
               type="submit"
-              className="h-10 w-full rounded-lg bg-[#003F93] font-bold uppercase text-white transition-colors hover:bg-[#055ED5] sm:h-[60px] sm:text-xl"
+              disabled={isSubmitting}
+              className="h-10 w-full rounded-lg bg-[#003F93] font-bold uppercase text-white transition-colors hover:bg-[#055ED5] disabled:opacity-60 sm:h-[60px] sm:text-xl"
             >
-              Войти в кабинет
+              {isSubmitting ? "Входим..." : "Войти в кабинет"}
             </button>
 
             <div className="flex justify-end">

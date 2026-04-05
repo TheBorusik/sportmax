@@ -97,6 +97,32 @@ body {
   text-transform: uppercase;
 }
 
+/* Cabinet text inputs (match phone input) */
+.cabinet-input {
+  display: flex;
+  align-items: center;
+  height: 60px;
+  background: #f2f2f2;
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+.cabinet-input input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 1rem;
+  font-size: 1.2rem;
+  letter-spacing: 0.05em;
+  color: black;
+  background: transparent;
+  border: 0;
+  outline: none;
+}
+.cabinet-input input::placeholder {
+  color: #797979;
+  text-transform: uppercase;
+}
+
 /* Анимация блока анализа тела */
 @keyframes body-model-fade-in {
   from {

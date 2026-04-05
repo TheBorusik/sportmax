@@ -1,7 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useAuthStore } from "@/stores/authStore";
+import { useEffect, useMemo, useState } from "react";
+import { scheduleSlotDisplay } from "@/lib/scheduleSlotFromApi";
+import { dashboardPromoFallback, dashboardSchedulePreviewFallback } from "@/lib/cabinetUi";
+import { useApi } from "@/lib/ws-api";
+import type { SubscriptionPlan } from "@/lib/ws-api-models";
 import {
   Calendar,
   CreditCard,
@@ -17,33 +21,202 @@ import {
   ShoppingBag,
 } from "lucide-react";
 
-const todaySchedule = [
-  { time: "09:00", name: "Йога", trainer: "Анна Петрова", room: "Зал 1", spots: 3, duration: "60 мин", booked: false },
-  { time: "10:30", name: "Функциональный тренинг", trainer: "Иван Сидоров", room: "Зал 2", spots: 8, duration: "45 мин", booked: true },
-  { time: "12:00", name: "Пилатес", trainer: "Мария Козлова", room: "Зал 1", spots: 5, duration: "55 мин", booked: false },
-  { time: "18:00", name: "HIIT", trainer: "Дмитрий Волков", room: "Зал 2", spots: 2, duration: "45 мин", booked: false },
-  { time: "19:30", name: "Стретчинг", trainer: "Анна Петрова", room: "Зал 1", spots: 12, duration: "50 мин", booked: false },
-];
-
-const promoCards = [
-  { slug: "smart-start", title: "Smart Start", desc: "Начни с персональной тренировки" },
-  { slug: "sportmax-challenge", title: "#SportmaxChallenge", desc: "Челлендж 100 дней" },
-  { slug: "guest-visit", title: "Гостевой визит", desc: "Приведи друга" },
-];
-
 const weekDays = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
 const currentDay = new Date().getDay();
 const adjustedDay = currentDay === 0 ? 6 : currentDay - 1;
 
+type ScheduleRow = {
+  slotId: number;
+  time: string;
+  duration: string;
+  name: string;
+  trainer: string;
+  room: string;
+  booked: boolean;
+};
+
 export default function CabinetDashboardPage() {
-  const { user } = useAuthStore();
+  const api = useApi();
+  const [displayName, setDisplayName] = useState<string>("");
+  const [promo, setPromo] = useState<{ slug: string; title: string; desc: string }[]>([]);
+  const [planName, setPlanName] = useState<string>("");
+  const [planUntil, setPlanUntil] = useState<string>("");
+  const [visitsMonth, setVisitsMonth] = useState<number | null>(null);
+  const [visitsTotal, setVisitsTotal] = useState<number | null>(null);
+  const [bookingsCount, setBookingsCount] = useState<number | null>(null);
+  const [schedulePreview, setSchedulePreview] = useState<ScheduleRow[]>([]);
+
+  useEffect(() => {
+    if (!api) return;
+    let alive = true;
+
+    api
+      .promoGetAll()
+      .then((r) => {
+        if (!alive) return;
+        const items = (r?.Promos ?? [])
+          .map((p) => ({
+            slug: String(p.Slug),
+            title: String(p.Title),
+            desc: String(p.Description ?? ""),
+          }))
+          .filter((x) => x.slug && x.title);
+        if (items.length) {
+          setPromo(items);
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      alive = false;
+    };
+  }, [api]);
+
+  useEffect(() => {
+    if (!api) return;
+    let alive = true;
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const todayEnd = new Date(today);
+    todayEnd.setHours(23, 59, 59, 999);
+    const bookTo = new Date(today);
+    bookTo.setDate(bookTo.getDate() + 30);
+
+    void (async () => {
+      try {
+        const [
+          profRes,
+          vsRes,
+          subRes,
+          plansRes,
+          bookRes,
+          schedRes,
+          wtRes,
+          roomsRes,
+          trainersRes,
+        ] = await Promise.all([
+          api.userProfileGet(),
+          api.userVisitStatsGet(),
+          api.userSubscriptionCurrentGet(),
+          api.subscriptionPlanGetAll({}),
+          api.userBookingQuery({
+            From: today,
+            To: bookTo,
+            Limit: 200,
+          }),
+          api.scheduleSlotQuery({ Date: today }),
+          api.workoutTypeGetAll(),
+          api.roomGetAll(),
+          api.trainerGetAll({ Limit: 100 }),
+        ]);
+
+        if (!alive) return;
+
+        const name = profRes?.User?.Name?.trim() || "Участник";
+        setDisplayName(name);
+
+        setVisitsMonth(typeof vsRes?.ThisMonth === "number" ? vsRes.ThisMonth : null);
+        setVisitsTotal(typeof vsRes?.Total === "number" ? vsRes.Total : null);
+
+        const bookings = bookRes?.Bookings ?? [];
+        setBookingsCount(bookings.length);
+
+        const sub = subRes?.Subscription;
+        const plans: SubscriptionPlan[] = plansRes.Plans;
+        const plan = sub?.PlanId != null ? plans.find((p) => Number(p.Id) === Number(sub.PlanId)) : undefined;
+        setPlanName(plan?.Name ?? (sub ? "Абонемент" : "—"));
+        if (sub?.EndDate) {
+          setPlanUntil(new Date(sub.EndDate).toLocaleDateString("ru-RU"));
+        } else {
+          setPlanUntil("—");
+        }
+
+        const typeById = new Map((wtRes?.WorkoutTypes ?? []).map((w) => [Number(w.Id), String(w.Name)]));
+        const typeDurationById = new Map<number, number>(
+          (wtRes?.WorkoutTypes ?? []).map((w) => [Number(w.Id), Number(w.Duration ?? 0)]),
+        );
+        const durationFor = (wid: number) => {
+          const d = typeDurationById.get(wid);
+          return d != null && d > 0 ? d : 60;
+        };
+        const roomById = new Map((roomsRes?.Rooms ?? []).map((r) => [Number(r.Id), String(r.Name)]));
+        const trainerById = new Map((trainersRes?.Trainers ?? []).map((t) => [Number(t.Id), String(t.Name)]));
+
+        const slotIdsBooked = new Set(
+          bookings.map((b) => Number(b.SlotId)).filter((id) => id > 0),
+        );
+
+        const enriched = (schedRes?.Slots ?? []).map((s) => {
+          const { time, durationLabel, startsAtIso } = scheduleSlotDisplay(s, today, durationFor);
+          const nameW =
+            typeById.get(Number(s.WorkoutTypeId)) ?? `Тип #${String(s.WorkoutTypeId)}`;
+          const room =
+            roomById.get(Number(s.RoomId ?? 0)) ?? (s.RoomId ? `Зал #${String(s.RoomId)}` : "Зал");
+          const tid = s.TrainerId != null ? Number(s.TrainerId) : 0;
+          const trainer = tid
+            ? trainerById.get(tid) ?? `Тренер #${String(s.TrainerId)}`
+            : "Тренер";
+          return {
+            startsAtIso,
+            row: {
+              slotId: Number(s.Id),
+              time,
+              duration: durationLabel,
+              name: nameW,
+              trainer,
+              room,
+              booked: slotIdsBooked.has(Number(s.Id)),
+            } satisfies ScheduleRow,
+          };
+        });
+        enriched.sort(
+          (a, b) => new Date(a.startsAtIso).getTime() - new Date(b.startsAtIso).getTime(),
+        );
+        setSchedulePreview(enriched.slice(0, 3).map((e) => e.row));
+      } catch {
+        if (!alive) return;
+      }
+    })();
+
+    return () => {
+      alive = false;
+    };
+  }, [api]);
+
+  const visitsMonthLabel = useMemo(
+    () => (visitsMonth !== null ? String(visitsMonth) : "—"),
+    [visitsMonth],
+  );
+  const visitsTotalLabel = useMemo(
+    () => (visitsTotal !== null ? String(visitsTotal) : "—"),
+    [visitsTotal],
+  );
+  const bookingsLabel = useMemo(
+    () => (bookingsCount !== null ? String(bookingsCount) : "—"),
+    [bookingsCount],
+  );
+
+  const promoStrip = promo.length > 0 ? promo : [...dashboardPromoFallback];
+  const scheduleRows =
+    schedulePreview.length > 0
+      ? schedulePreview
+      : dashboardSchedulePreviewFallback.map((w, i) => ({
+          slotId: -i - 1,
+          time: w.time,
+          duration: w.duration,
+          name: w.name,
+          trainer: w.trainer,
+          room: w.room,
+          booked: w.booked,
+        }));
 
   return (
     <div className="min-w-0 p-4 pb-20 lg:p-8">
       {/* Welcome */}
       <div className="mb-6 min-w-0">
         <h1 className="break-words text-2xl font-bold text-white sm:text-3xl">
-          Добро пожаловать, {user?.name}!
+          Добро пожаловать, {displayName || "Участник"}!
         </h1>
         <p className="mt-1 break-words text-gray-400">
           Управляйте своим абонементом и тренировками
@@ -52,7 +225,7 @@ export default function CabinetDashboardPage() {
 
       {/* Promo cards — горизонтальная лента */}
       <div className="-mx-4 mb-6 flex gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] [-webkit-overflow-scrolling:touch] [&::-webkit-scrollbar]:hidden">
-        {promoCards.map((card) => (
+        {promoStrip.map((card) => (
           <Link
             key={card.slug}
             href={`/cabinet/dashboard/promo/${card.slug}`}
@@ -65,7 +238,7 @@ export default function CabinetDashboardPage() {
         ))}
       </div>
 
-      {/* Promo banner */}
+      {/* Promo banner — исходный макет */}
       <Link
         href="#"
         className="mb-6 flex min-h-[160px] w-full min-w-0 overflow-hidden rounded-xl bg-gradient-to-r from-teal-600 to-teal-500 sm:h-[200px]"
@@ -75,9 +248,7 @@ export default function CabinetDashboardPage() {
             <h2 className="break-words text-lg font-bold uppercase text-white sm:text-2xl">
               Sportmax Fitness Fest 2026
             </h2>
-            <p className="mt-1 break-words text-sm text-white/90">
-              Успей купить по самой низкой цене
-            </p>
+            <p className="mt-1 break-words text-sm text-white/90">Успей купить по самой низкой цене</p>
           </div>
           <span className="inline-flex w-fit shrink-0 items-center rounded-lg bg-white px-4 py-2 text-sm font-semibold text-teal-600">
             Купить билет
@@ -113,15 +284,19 @@ export default function CabinetDashboardPage() {
             </div>
             <ChevronRight className="size-5 text-gray-500 transition group-hover:translate-x-1 group-hover:text-white" />
           </div>
-          <p className="mt-4 text-2xl font-bold text-white">Безлимит</p>
-          <p className="text-sm text-gray-400">до 15.06.2025</p>
+          <p className="mt-4 text-2xl font-bold text-white">
+            {planName !== "—" ? planName : "Безлимит"}
+          </p>
+          <p className="text-sm text-gray-400">
+            {planUntil !== "—" ? `до ${planUntil}` : "до 15.06.2025"}
+          </p>
         </Link>
 
         <div className="rounded-xl border border-white/10 bg-white/5 p-5">
           <div className="rounded-lg bg-emerald-500/20 p-3">
             <Zap className="size-6 text-emerald-400" />
           </div>
-          <p className="mt-4 text-2xl font-bold text-white">12</p>
+          <p className="mt-4 text-2xl font-bold text-white">{visitsMonthLabel}</p>
           <p className="text-sm text-gray-400">посещений в этом месяце</p>
         </div>
 
@@ -135,7 +310,7 @@ export default function CabinetDashboardPage() {
             </div>
             <ChevronRight className="size-5 text-gray-500 transition group-hover:translate-x-1 group-hover:text-white" />
           </div>
-          <p className="mt-4 text-2xl font-bold text-white">2</p>
+          <p className="mt-4 text-2xl font-bold text-white">{bookingsLabel}</p>
           <p className="text-sm text-gray-400">записи на тренировки</p>
         </Link>
 
@@ -149,7 +324,7 @@ export default function CabinetDashboardPage() {
             </div>
             <ChevronRight className="size-5 text-gray-500 transition group-hover:translate-x-1 group-hover:text-white" />
           </div>
-          <p className="mt-4 text-2xl font-bold text-white">48</p>
+          <p className="mt-4 text-2xl font-bold text-white">{visitsTotalLabel}</p>
           <p className="text-sm text-gray-400">всего посещений</p>
         </Link>
       </div>
@@ -186,16 +361,14 @@ export default function CabinetDashboardPage() {
         </div>
 
         <div className="mt-4 space-y-3">
-          {todaySchedule.slice(0, 3).map((workout) => (
+          {scheduleRows.map((workout) => (
             <div
-              key={`${workout.time}-${workout.name}`}
+              key={`${workout.slotId}-${workout.time}-${workout.name}`}
               className="flex min-w-0 flex-col gap-3 rounded-xl border border-white/10 bg-white/5 p-4 transition hover:border-white/20 sm:flex-row sm:items-center sm:justify-between"
             >
               <div className="flex gap-4">
                 <div className="flex shrink-0 flex-col items-center rounded-lg bg-[#003F93]/20 px-3 py-2">
-                  <span className="text-sm font-bold text-[#003F93]">
-                    {workout.time}
-                  </span>
+                  <span className="text-sm font-bold text-[#003F93]">{workout.time}</span>
                   <span className="text-[10px] text-[#003F93]/80">{workout.duration}</span>
                 </div>
                 <div className="min-w-0 flex-1">
@@ -210,11 +383,11 @@ export default function CabinetDashboardPage() {
                       {workout.trainer}
                     </span>
                   </div>
-                  {workout.booked && (
+                  {workout.booked ? (
                     <span className="mt-2 inline-flex items-center gap-1 rounded bg-emerald-500/20 px-2 py-0.5 text-xs text-emerald-400">
                       ✓ Есть запись
                     </span>
-                  )}
+                  ) : null}
                 </div>
               </div>
               <button

@@ -1,10 +1,17 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, Dumbbell } from "lucide-react";
-import { useBodyAnalysisStore, type BodyComposition } from "@/stores/bodyAnalysisStore";
 import { BodyModel3DScene } from "@/components/cabinet/BodyModel3DScene";
+import {
+  bodyAnalysisCompositionFallback,
+  type CabinetBodyComposition,
+} from "@/lib/cabinetUi";
+import { useApi } from "@/lib/ws-api";
+import { mapGenderFromApi } from "@/lib/gender";
+
+export type BodyComposition = CabinetBodyComposition;
 
 /** Горизонтальная шкала в стиле InBody: недостаток | норма | превышение */
 function MetricBar({
@@ -83,38 +90,63 @@ function MetricBar({
   );
 }
 
-export default function BodyAnalysisPage() {
-  const { gender, composition } = useBodyAnalysisStore();
+function BodyAnalysisPageInner() {
+  const api = useApi();
+  const [serverComp, setServerComp] = useState<BodyComposition | null>(null);
+  const [viewerGender, setViewerGender] = useState<"male" | "female">("male");
+  const [analysisReady, setAnalysisReady] = useState(false);
+  const fetchGen = useRef(0);
+
+  const effectiveServer = api ? serverComp : null;
 
   const comp = useMemo((): BodyComposition | null => {
-    if (composition) return composition;
-    const g = gender ?? "male";
-    return g === "female"
-      ? {
-          weight: 62,
-          height: 165,
-          bodyFat: 24,
-          muscleMass: 22,
-          water: 52,
-          boneMass: 2.4,
-          visceralFat: 4,
-          bmi: 22.8,
-          date: new Date().toISOString().slice(0, 10),
-        }
-      : {
-          weight: 78,
-          height: 178,
-          bodyFat: 18,
-          muscleMass: 32,
-          water: 58,
-          boneMass: 3.2,
-          visceralFat: 6,
-          bmi: 24.6,
-          date: new Date().toISOString().slice(0, 10),
-        };
-  }, [composition, gender]);
+    if (effectiveServer) return effectiveServer;
+    if (!api) return bodyAnalysisCompositionFallback;
+    if (!analysisReady) return null;
+    return bodyAnalysisCompositionFallback;
+  }, [effectiveServer, api, analysisReady]);
 
-  const g = gender ?? "male";
+  const isDemoComposition = effectiveServer == null && comp != null;
+
+  useEffect(() => {
+    if (!api) return;
+    const g = ++fetchGen.current;
+    let alive = true;
+    api
+      .userBodyAnalysisQuery({ Limit: 1 })
+      .then((r) => {
+        if (!alive || g !== fetchGen.current) return;
+        const item = (r?.Items ?? [])[0];
+        if (!item) {
+          setServerComp(null);
+          return;
+        }
+        setViewerGender(mapGenderFromApi(item.Gender));
+        setServerComp({
+          weight: Number(item.Weight),
+          height: Number(item.Height),
+          bodyFat: Number(item.BodyFat),
+          muscleMass: Number(item.MuscleMass),
+          water: Number(item.Water),
+          boneMass: Number(item.BoneMass),
+          visceralFat: Number(item.VisceralFat),
+          bmi: Number(item.Bmi),
+          date: String(item.Date).slice(0, 10),
+        });
+      })
+      .catch(() => {
+        if (!alive || g !== fetchGen.current) return;
+        setServerComp(null);
+      })
+      .finally(() => {
+        if (alive && g === fetchGen.current) setAnalysisReady(true);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [api]);
+
+  const g = viewerGender;
   const idealWeight = comp ? Math.round(22 * Math.pow(comp.height / 100, 2) * 10) / 10 : 0;
   const weightToControl = comp ? Math.round((idealWeight - comp.weight) * 10) / 10 : 0;
   const fatMass = comp ? Math.round((comp.weight * comp.bodyFat) / 100 * 10) / 10 : 0;
@@ -143,6 +175,11 @@ export default function BodyAnalysisPage() {
           <p className="text-sm text-gray-400">
             Состав тела и параметры
           </p>
+          {isDemoComposition ? (
+            <p className="mt-1 text-xs text-amber-200/80">
+              Показан пример замера{api ? "" : " — войдите в кабинет для данных с сервера"}.
+            </p>
+          ) : null}
         </div>
       </div>
 
@@ -151,11 +188,16 @@ export default function BodyAnalysisPage() {
         <div className="flex flex-col lg:flex-row">
           {/* 3D модель — канвас на весь блок */}
           <div className="flex min-h-[400px] shrink-0 basis-full items-stretch border-b border-white/10 bg-[#0d0e14]/50 lg:basis-auto lg:min-w-[380px] lg:min-h-[500px]">
-            <BodyModel3DScene gender={gender ?? "male"} />
+            <BodyModel3DScene gender={viewerGender} />
           </div>
 
           {/* Параметры как на бумаге */}
-          {comp && (
+          {api && !comp ? (
+            <div className="flex flex-1 items-center justify-center p-6 text-sm text-gray-500">
+              Загрузка данных анализа…
+            </div>
+          ) : null}
+          {comp ? (
             <div className="flex-1 p-6">
               {/* Персональные данные */}
               <div className="mb-6 grid grid-cols-2 gap-4 border-b border-white/10 pb-6 sm:grid-cols-4">
@@ -291,7 +333,7 @@ export default function BodyAnalysisPage() {
                 </div>
               </div>
             </div>
-          )}
+          ) : null}
         </div>
       </section>
 
@@ -312,4 +354,9 @@ export default function BodyAnalysisPage() {
       </section>
     </div>
   );
+}
+
+export default function BodyAnalysisPage() {
+  const api = useApi();
+  return <BodyAnalysisPageInner key={api ? "in" : "out"} />;
 }

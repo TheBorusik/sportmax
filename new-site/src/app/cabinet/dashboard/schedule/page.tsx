@@ -1,9 +1,12 @@
 "use client";
 
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useMemo } from "react";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight, MapPin, Users, Plus, SlidersHorizontal, X } from "lucide-react";
+import { schedulePageFallbackSlotsForDate } from "@/lib/cabinetUi";
 import { getRegistrationStatus } from "@/lib/scheduleRegistration";
+import { scheduleSlotDisplay } from "@/lib/scheduleSlotFromApi";
+import { useApi } from "@/lib/ws-api";
 
 const weekDays = ["Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота", "Воскресенье"];
 
@@ -24,76 +27,50 @@ const workoutMeta: Record<string, { description: string; imageSeed: string }> = 
 };
 const shortDays = ["пн", "вт", "ср", "чт", "пт", "сб", "вс"];
 
-const scheduleByDay: Record<number, { time: string; duration: string; name: string; trainer: string; room: string; spots: number; registration?: string }[]> = {
-  0: [
-    { time: "07:00", duration: "45 мин", name: "Утренняя зарядка", trainer: "Иван Сидоров", room: "Зал 1", spots: 15, registration: "Запись откроется 10.03 в 10:00" },
-    { time: "09:00", duration: "60 мин", name: "Йога", trainer: "Анна Петрова", room: "Зал 1", spots: 3 },
-    { time: "10:30", duration: "45 мин", name: "Функциональный тренинг", trainer: "Иван Сидоров", room: "Зал 2", spots: 8 },
-    { time: "12:00", duration: "55 мин", name: "Пилатес", trainer: "Мария Козлова", room: "Зал 1", spots: 5 },
-    { time: "18:00", duration: "45 мин", name: "HIIT", trainer: "Дмитрий Волков", room: "Зал 2", spots: 2 },
-    { time: "19:30", duration: "50 мин", name: "Стретчинг", trainer: "Анна Петрова", room: "Зал 1", spots: 12 },
-  ],
-  1: [
-    { time: "08:00", duration: "60 мин", name: "CrossFit", trainer: "Дмитрий Волков", room: "Зал 2", spots: 6 },
-    { time: "10:00", duration: "55 мин", name: "Бодифлекс", trainer: "Мария Козлова", room: "Зал 1", spots: 10 },
-    { time: "12:00", duration: "30 мин", name: "TRX", trainer: "Иван Сидоров", room: "Зал 2", spots: 4 },
-    { time: "17:00", duration: "50 мин", name: "Степ-аэробика", trainer: "Анна Петрова", room: "Зал 1", spots: 8 },
-    { time: "19:00", duration: "60 мин", name: "Йога", trainer: "Анна Петрова", room: "Зал 1", spots: 7 },
-  ],
-  2: [
-    { time: "09:00", duration: "60 мин", name: "Йога", trainer: "Анна Петрова", room: "Зал 1", spots: 3 },
-    { time: "10:30", duration: "45 мин", name: "Функциональный тренинг", trainer: "Иван Сидоров", room: "Зал 2", spots: 8 },
-    { time: "12:00", duration: "55 мин", name: "Пилатес", trainer: "Мария Козлова", room: "Зал 1", spots: 5 },
-    { time: "18:00", duration: "45 мин", name: "HIIT", trainer: "Дмитрий Волков", room: "Зал 2", spots: 2 },
-    { time: "19:30", duration: "50 мин", name: "Стретчинг", trainer: "Анна Петрова", room: "Зал 1", spots: 12 },
-  ],
-  3: [
-    { time: "07:30", duration: "45 мин", name: "Плавание", trainer: "Сергей Новиков", room: "Бассейн", spots: 4 },
-    { time: "09:00", duration: "55 мин", name: "Пилатес", trainer: "Мария Козлова", room: "Зал 1", spots: 6 },
-    { time: "11:00", duration: "60 мин", name: "Бокс", trainer: "Алексей Иванов", room: "Зал 2", spots: 10 },
-    { time: "18:00", duration: "60 мин", name: "Йога", trainer: "Анна Петрова", room: "Зал 1", spots: 5 },
-  ],
-  4: [
-    { time: "08:00", duration: "60 мин", name: "CrossFit", trainer: "Дмитрий Волков", room: "Зал 2", spots: 6 },
-    { time: "10:00", duration: "55 мин", name: "Бодифлекс", trainer: "Мария Козлова", room: "Зал 1", spots: 10 },
-    { time: "12:00", duration: "30 мин", name: "TRX", trainer: "Иван Сидоров", room: "Зал 2", spots: 4 },
-    { time: "17:00", duration: "50 мин", name: "Степ-аэробика", trainer: "Анна Петрова", room: "Зал 1", spots: 8 },
-    { time: "19:00", duration: "50 мин", name: "Стретчинг", trainer: "Анна Петрова", room: "Зал 1", spots: 7 },
-  ],
-  5: [
-    { time: "10:00", duration: "60 мин", name: "Йога", trainer: "Анна Петрова", room: "Зал 1", spots: 12 },
-    { time: "12:00", duration: "45 мин", name: "Функциональный тренинг", trainer: "Иван Сидоров", room: "Зал 2", spots: 15 },
-    { time: "14:00", duration: "45 мин", name: "Детская гимнастика", trainer: "Елена Смирнова", room: "Зал 1", spots: 8 },
-  ],
-  6: [
-    { time: "11:00", duration: "60 мин", name: "Йога", trainer: "Анна Петрова", room: "Зал 1", spots: 15 },
-    { time: "13:00", duration: "55 мин", name: "Пилатес", trainer: "Мария Козлова", room: "Зал 1", spots: 10 },
-  ],
+type ScheduleItem = {
+  slotId: number;
+  startsAt: string;
+  time: string;
+  duration: string;
+  name: string;
+  trainer: string;
+  room: string;
+  spots: number;
+  registration?: string;
 };
 
-type ScheduleItem = { time: string; duration: string; name: string; trainer: string; room: string; spots: number; registration?: string };
-
-const allWorkoutNames = [...new Set(Object.values(scheduleByDay).flat().map((w) => w.name))].sort();
-const allRooms = [...new Set(Object.values(scheduleByDay).flat().map((w) => w.room))].sort();
-const allTrainers = [...new Set(Object.values(scheduleByDay).flat().map((w) => w.trainer))].sort();
-
 export default function SchedulePage() {
+  const api = useApi();
   const [selectedDate, setSelectedDate] = useState(() => new Date());
   const [selectedWorkout, setSelectedWorkout] = useState<ScheduleItem | null>(null);
   const [filterOpen, setFilterOpen] = useState(false);
   const [filterTypes, setFilterTypes] = useState<Set<string>>(new Set());
   const [filterRooms, setFilterRooms] = useState<Set<string>>(new Set());
   const [filterTrainers, setFilterTrainers] = useState<Set<string>>(new Set());
+  const [serverWorkoutsByDate, setServerWorkoutsByDate] = useState<Record<string, ScheduleItem[]>>({});
+  const [bookingsBySlotId, setBookingsBySlotId] = useState<Record<number, number>>({});
 
   const selectedWeekday = selectedDate.getDay();
   const weekdayIndex = selectedWeekday === 0 ? 6 : selectedWeekday - 1;
-  const rawWorkouts = scheduleByDay[weekdayIndex] ?? scheduleByDay[0];
+  const dateKey = selectedDate.toISOString().slice(0, 10);
+  const serverWorkouts = serverWorkoutsByDate[dateKey] ?? [];
+  const fallbackWorkouts = useMemo(
+    () => schedulePageFallbackSlotsForDate(selectedDate),
+    [selectedDate],
+  );
+  const rawWorkouts = (
+    serverWorkouts.length > 0 ? serverWorkouts : fallbackWorkouts
+  ) as ScheduleItem[];
   const workouts = rawWorkouts.filter((w) => {
     const matchType = filterTypes.size === 0 || filterTypes.has(w.name);
     const matchRoom = filterRooms.size === 0 || filterRooms.has(w.room);
     const matchTrainer = filterTrainers.size === 0 || filterTrainers.has(w.trainer);
     return matchType && matchRoom && matchTrainer;
   });
+
+  const allWorkoutNames = [...new Set(rawWorkouts.map((w) => w.name))].sort();
+  const allRooms = [...new Set(rawWorkouts.map((w) => w.room))].sort();
+  const allTrainers = [...new Set(rawWorkouts.map((w) => w.trainer))].sort();
 
   const activeFiltersCount = filterTypes.size + filterRooms.size + filterTrainers.size;
   const toggleType = (key: string) => setFilterTypes((s) => { const next = new Set(s); if (next.has(key)) next.delete(key); else next.add(key); return next; });
@@ -128,6 +105,95 @@ export default function SchedulePage() {
       document.body.style.overflow = "";
     };
   }, [filterOpen]);
+
+  useEffect(() => {
+    if (!api) return;
+
+    let alive = true;
+    (async () => {
+      const [types, rooms, trainers, schedule] = await Promise.all([
+        api.workoutTypeGetAll(),
+        api.roomGetAll(),
+        api.trainerGetAll({ Limit: 200 }),
+        api.scheduleSlotQuery({ Date: selectedDate }),
+      ]);
+
+      if (!alive) return;
+
+      const typeById = new Map<number, string>((types?.WorkoutTypes ?? []).map((t) => [Number(t.Id), String(t.Name)]));
+      const typeDurationById = new Map<number, number>(
+        (types?.WorkoutTypes ?? []).map((t) => [Number(t.Id), Number(t.Duration ?? 0)]),
+      );
+      const durationFor = (wid: number) => {
+        const d = typeDurationById.get(wid);
+        return d != null && d > 0 ? d : 60;
+      };
+      const roomById = new Map<number, string>((rooms?.Rooms ?? []).map((r) => [Number(r.Id), String(r.Name)]));
+      const trainerById = new Map<number, string>((trainers?.Trainers ?? []).map((t) => [Number(t.Id), String(t.Name)]));
+
+      const mapped: ScheduleItem[] = (schedule?.Slots ?? []).map((s) => {
+        const { time, durationLabel, startsAtIso, spots } = scheduleSlotDisplay(
+          s,
+          selectedDate,
+          durationFor,
+        );
+
+        const name = typeById.get(Number(s.WorkoutTypeId)) ?? `WorkoutType #${String(s.WorkoutTypeId)}`;
+        const room = roomById.get(Number(s.RoomId ?? 0)) ?? (s.RoomId ? `Room #${String(s.RoomId)}` : "Зал");
+        const tid = s.TrainerId != null ? Number(s.TrainerId) : 0;
+        const trainer = tid ? trainerById.get(tid) ?? `Тренер #${tid}` : "Тренер";
+
+        return {
+          slotId: Number(s.Id),
+          startsAt: startsAtIso,
+          time,
+          duration: durationLabel,
+          name,
+          trainer,
+          room,
+          spots,
+        };
+      });
+
+      setServerWorkoutsByDate((prev) => ({ ...prev, [dateKey]: mapped }));
+    })().catch(() => {});
+
+    return () => {
+      alive = false;
+    };
+  }, [api, selectedDate, dateKey]);
+
+  useEffect(() => {
+    if (!api) return;
+    let alive = true;
+
+    const from = new Date(selectedDate);
+    from.setHours(0, 0, 0, 0);
+    const to = new Date(selectedDate);
+    to.setHours(23, 59, 59, 999);
+
+    api
+      .userBookingQuery({ From: from, To: to, Limit: 200 })
+      .then((r) => {
+        if (!alive) return;
+        const map: Record<number, number> = {};
+        for (const b of r?.Bookings ?? []) {
+          const slotId = Number(b.SlotId);
+          const bookingId = Number(b.Id);
+          if (slotId && bookingId) map[slotId] = bookingId;
+        }
+        setBookingsBySlotId(map);
+      })
+      .catch(() => {
+        // ignore (empty state)
+        if (!alive) return;
+        setBookingsBySlotId({});
+      });
+
+    return () => {
+      alive = false;
+    };
+  }, [api, selectedDate]);
 
   const getWeekDates = () => {
     const result: { date: Date; day: string; num: number; isSelected: boolean; isToday: boolean }[] = [];
@@ -238,9 +304,12 @@ export default function SchedulePage() {
         ) : (
           workouts.map((workout) => {
             const regStatus = getRegistrationStatus(selectedDate, workout.time);
+            const bookingId = bookingsBySlotId[workout.slotId];
+            const isBooked = Boolean(bookingId);
+            const isDemoSlot = workout.slotId < 1;
             return (
           <div
-            key={`${workout.time}-${workout.name}`}
+            key={workout.slotId}
             className="flex flex-col gap-3 rounded-xl border border-white/10 bg-white/5 p-4 transition hover:border-white/20 sm:flex-row sm:items-center sm:justify-between"
           >
             <div className="flex gap-4">
@@ -279,16 +348,46 @@ export default function SchedulePage() {
             </div>
             <button
               type="button"
-              disabled={!regStatus.canRegister}
-              title={!regStatus.canRegister ? regStatus.reason : undefined}
+              disabled={isDemoSlot || !api || (!isBooked && !regStatus.canRegister)}
+              title={
+                isDemoSlot
+                  ? "Пример расписания — запись доступна на слотах с сервера"
+                  : !api
+                    ? "Нет подключения к серверу"
+                    : !isBooked && !regStatus.canRegister
+                      ? regStatus.reason
+                      : undefined
+              }
+              onClick={() => {
+                if (!api || isDemoSlot) return;
+                if (isBooked) {
+                  void api.userBookingCancel({ Id: bookingId }).then(() => {
+                    setBookingsBySlotId((prev) => {
+                      const next = { ...prev };
+                      delete next[workout.slotId];
+                      return next;
+                    });
+                  });
+                  return;
+                }
+                void api
+                  .userBookingAdd({ SlotId: workout.slotId, WorkoutDate: new Date(workout.startsAt) })
+                  .then((r) => {
+                  const id = Number(r?.Booking?.Id);
+                  if (!id) return;
+                  setBookingsBySlotId((prev) => ({ ...prev, [workout.slotId]: id }));
+                });
+              }}
               className={`flex shrink-0 items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition ${
-                regStatus.canRegister
-                  ? "bg-[#003F93] text-white hover:bg-[#055ED5]"
-                  : "cursor-not-allowed bg-white/10 text-gray-500"
+                isBooked
+                  ? "border border-white/20 text-gray-300 hover:border-red-500/50 hover:text-red-400"
+                  : regStatus.canRegister
+                    ? "bg-[#003F93] text-white hover:bg-[#055ED5]"
+                    : "cursor-not-allowed bg-white/10 text-gray-500"
               }`}
             >
               <Plus className="size-4" />
-              Записаться
+              {isBooked ? "Отменить" : "Записаться"}
             </button>
           </div>
             );
@@ -300,6 +399,7 @@ export default function SchedulePage() {
         <WorkoutDetailModal
           workout={selectedWorkout}
           workoutDate={selectedDate}
+          demoSlot={selectedWorkout.slotId < 1}
           onClose={closeModal}
         />
       )}
@@ -464,10 +564,12 @@ function FilterModal({
 function WorkoutDetailModal({
   workout,
   workoutDate,
+  demoSlot,
   onClose,
 }: {
   workout: ScheduleItem;
   workoutDate: Date;
+  demoSlot: boolean;
   onClose: () => void;
 }) {
   const regStatus = getRegistrationStatus(workoutDate, workout.time);
@@ -537,10 +639,16 @@ function WorkoutDetailModal({
           )}
           <button
             type="button"
-            disabled={!regStatus.canRegister}
-            title={!regStatus.canRegister ? regStatus.reason : undefined}
+            disabled={demoSlot || !regStatus.canRegister}
+            title={
+              demoSlot
+                ? "Пример расписания"
+                : !regStatus.canRegister
+                  ? regStatus.reason
+                  : undefined
+            }
             className={`mt-6 flex w-full items-center justify-center gap-2 rounded-xl py-3 font-medium transition ${
-              regStatus.canRegister
+              !demoSlot && regStatus.canRegister
                 ? "bg-[#003F93] text-white hover:bg-[#055ED5]"
                 : "cursor-not-allowed bg-white/10 text-gray-500"
             }`}

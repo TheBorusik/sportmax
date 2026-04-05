@@ -1,21 +1,53 @@
 "use client";
 
+import { useEffect, useMemo, useState } from "react";
 import { Calendar, Clock, TrendingUp } from "lucide-react";
+import { useApi } from "@/lib/ws-api";
 
-const visits = [
-  { date: "13.03.2025", time: "10:30", type: "Функциональный тренинг" },
-  { date: "11.03.2025", time: "19:30", type: "Стретчинг" },
-  { date: "09.03.2025", time: "18:00", type: "HIIT" },
-  { date: "07.03.2025", time: "12:00", type: "Пилатес" },
-  { date: "05.03.2025", time: "09:00", type: "Йога" },
-  { date: "02.03.2025", time: "10:30", type: "Функциональный тренинг" },
-  { date: "28.02.2025", time: "19:00", type: "Йога" },
-  { date: "25.02.2025", time: "18:00", type: "HIIT" },
-];
+function formatRuDate(d: Date): string {
+  return d.toLocaleDateString("ru-RU", { day: "2-digit", month: "2-digit", year: "numeric" });
+}
+function formatTime(d: Date): string {
+  return d.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+}
 
 export default function VisitsPage() {
-  const thisMonth = 12;
-  const lastMonth = 9;
+  const api = useApi();
+  const [stats, setStats] = useState<{ ThisMonth: number; Total: number } | null>(null);
+  const [visits, setVisits] = useState<{ date: string; time: string; type: string }[]>([]);
+
+  const monthLabel = useMemo(() => {
+    const m = new Date().toLocaleDateString("ru-RU", { month: "long" });
+    return m;
+  }, []);
+
+  useEffect(() => {
+    if (!api) return;
+
+    let alive = true;
+    (async () => {
+      const [s, q] = await Promise.all([api.userVisitStatsGet(), api.userVisitQuery()]);
+      if (!alive) return;
+
+      setStats(s);
+      const serverVisits = (q?.Visits ?? []).map((v) => {
+        const visitDateIso = v.Date;
+        const dt = new Date(visitDateIso);
+        return {
+          date: isNaN(dt.getTime()) ? String(visitDateIso) : formatRuDate(dt),
+          time: isNaN(dt.getTime()) ? "" : formatTime(dt),
+          type: v.Type ? String(v.Type) : "Посещение",
+        };
+      });
+      setVisits(serverVisits);
+    })().catch(() => {
+      // ignore (empty state)
+    });
+
+    return () => {
+      alive = false;
+    };
+  }, [api]);
 
   return (
     <div className="p-4 pb-20 lg:p-8">
@@ -31,8 +63,8 @@ export default function VisitsPage() {
               <TrendingUp className="size-6 text-emerald-400" />
             </div>
             <div>
-              <p className="text-2xl font-bold text-white">{thisMonth}</p>
-              <p className="text-sm text-gray-400">посещений в марте</p>
+              <p className="text-2xl font-bold text-white">{stats?.ThisMonth ?? "—"}</p>
+              <p className="text-sm text-gray-400">посещений в {monthLabel}</p>
             </div>
           </div>
         </div>
@@ -42,7 +74,7 @@ export default function VisitsPage() {
               <Calendar className="size-6 text-[#003F93]" />
             </div>
             <div>
-              <p className="text-2xl font-bold text-white">48</p>
+              <p className="text-2xl font-bold text-white">{stats?.Total ?? "—"}</p>
               <p className="text-sm text-gray-400">всего посещений</p>
             </div>
           </div>

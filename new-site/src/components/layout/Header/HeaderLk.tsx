@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useAuthStore } from "@/stores/authStore";
+import { useWebSocket } from "@theborusik/ws-react";
 
 export function HeaderLk() {
-  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const { isAuthenticated } = useWebSocket();
 
   return (
     <div className="header__lk hidden lg:flex justify-center items-center">

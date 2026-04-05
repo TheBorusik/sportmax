@@ -13,9 +13,12 @@
 
 ### 1.1 User (Пользователь)
 
+В конфиге **CRUD / WFM** у `User` суррогатный **`Id: long`** и обязательный **`AuthId: long`** (уникальный), совпадающий с идентификатором на auth-сервере; см. `CRUD_MODELS_BACKEND.md`. Ниже — исторический Prisma-черновик (типы могут отличаться после выравнивания со схемой).
+
 ```prisma
 model User {
   id            String   @id @default(cuid())
+  authId        BigInt   @unique // ID на auth-сервере; доменный PK — id (или long в CRUD)
   phone         String   @unique
   email         String?
   name          String

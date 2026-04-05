@@ -1,25 +1,70 @@
+"use client";
+
+import { use, useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Star, ChevronLeft } from "lucide-react";
+import { trainerToLegacyTrainer } from "@/lib/cabinetUi";
+import type { Trainer as LegacyTrainer } from "@/lib/trainersData";
 import { getTrainerById } from "@/lib/trainersData";
+import type { Trainer as WsTrainer } from "@/lib/ws-api-models";
+import { useApi } from "@/lib/ws-api";
 
-export default async function TrainerDetailPage({
+export default function TrainerDetailPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const { id } = await params;
-  const trainer = getTrainerById(parseInt(id, 10));
+  const { id } = use(params);
+  return <TrainerDetailInner key={id} id={id} />;
+}
 
-  if (!trainer) {
-    notFound();
+function TrainerDetailInner({ id }: { id: string }) {
+  const api = useApi();
+  const numericId = parseInt(String(id), 10);
+  const staticTrainer = useMemo(
+    () => (Number.isFinite(numericId) ? getTrainerById(numericId) ?? null : null),
+    [numericId],
+  );
+  const [remote, setRemote] = useState<LegacyTrainer | null | undefined>(undefined);
+
+  useEffect(() => {
+    if (!api || !Number.isFinite(numericId)) return;
+    let cancelled = false;
+    void (async () => {
+      try {
+        const r = await api.trainerGet({ Id: numericId });
+        if (cancelled) return;
+        const legacy = trainerToLegacyTrainer(r.Trainer as WsTrainer | undefined, numericId);
+        setRemote(legacy ?? getTrainerById(numericId) ?? null);
+      } catch {
+        if (!cancelled) setRemote(getTrainerById(numericId) ?? null);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [api, numericId]);
+
+  const trainer: LegacyTrainer | null | undefined = useMemo(() => {
+    if (!Number.isFinite(numericId)) return null;
+    if (!api) return staticTrainer;
+    return remote;
+  }, [api, numericId, staticTrainer, remote]);
+
+  if (trainer === undefined) {
+    return (
+      <div className="p-4 pb-24 text-gray-400 lg:p-8">
+        <p>Загрузка…</p>
+      </div>
+    );
   }
 
+  if (!trainer) notFound();
+
   const mainPhoto = `https://picsum.photos/seed/${trainer.photoSeed}/800/500`;
-  const galleryPhotos = trainer.gallerySeeds.map(
-    (seed, i) => `https://picsum.photos/seed/${seed}/400/300`
-  );
+  const galleryPhotos = trainer.gallerySeeds.map((seed) => `https://picsum.photos/seed/${seed}/400/300`);
 
   return (
     <div className="p-4 pb-24 lg:p-8">
@@ -32,7 +77,6 @@ export default async function TrainerDetailPage({
       </Link>
 
       <div className="space-y-6">
-        {/* Заголовок и основное фото */}
         <header>
           <div className="relative mb-4 aspect-[16/9] overflow-hidden rounded-2xl bg-[#25262e]">
             <Image
@@ -46,57 +90,51 @@ export default async function TrainerDetailPage({
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
             <div className="absolute bottom-4 left-4 right-4">
-              <h1 className="text-2xl font-bold text-white sm:text-3xl">
-                {trainer.name}
-              </h1>
+              <h1 className="text-2xl font-bold text-white sm:text-3xl">{trainer.name}</h1>
               <p className="mt-1 text-[#003F93]">{trainer.specialization}</p>
               <div className="mt-2 flex flex-wrap items-center gap-4 text-sm text-white/90">
                 <span className="flex items-center gap-1">
                   <Star className="size-4 fill-amber-400 text-amber-400" />
                   {trainer.rating} • {trainer.reviews} отзывов
                 </span>
-                <span>Стаж {trainer.experience}</span>
-                {trainer.price && (
+                {trainer.experience ? <span>Стаж {trainer.experience}</span> : null}
+                {trainer.price ? (
                   <span className="font-semibold">от {trainer.price} ₽ / тренировка</span>
-                )}
+                ) : null}
               </div>
             </div>
           </div>
         </header>
 
-        {/* Описание */}
         <section className="rounded-xl border border-white/10 bg-white/5 p-5">
           <h2 className="mb-3 text-lg font-semibold text-white">О тренере</h2>
-          <p className="text-gray-300">{trainer.description}</p>
+          <p className="text-gray-300">{trainer.description || "Информация уточняется."}</p>
         </section>
 
-        {/* Галерея */}
         <section>
           <h2 className="mb-3 text-lg font-semibold text-white">Фотографии</h2>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            {galleryPhotos.map((src, i) => (
-              <div
-                key={i}
-                className="relative aspect-[4/3] overflow-hidden rounded-xl bg-[#25262e]"
-              >
-                <Image
-                  src={src}
-                  alt={`${trainer.name} — фото ${i + 1}`}
-                  fill
-                  className="object-cover"
-                  sizes="(max-width: 640px) 50vw, 33vw"
-                  unoptimized
-                />
-              </div>
-            ))}
-          </div>
+          {galleryPhotos.length === 0 ? (
+            <p className="text-sm text-gray-500">Нет фото в галерее.</p>
+          ) : (
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {galleryPhotos.map((src, i) => (
+                <div key={src} className="relative aspect-[4/3] overflow-hidden rounded-xl bg-[#25262e]">
+                  <Image
+                    src={src}
+                    alt={`${trainer.name} — фото ${i + 1}`}
+                    fill
+                    className="object-cover"
+                    sizes="(max-width: 640px) 50vw, 33vw"
+                    unoptimized
+                  />
+                </div>
+              ))}
+            </div>
+          )}
         </section>
 
-        {/* Отзывы */}
         <section className="rounded-xl border border-white/10 bg-white/5 p-5">
-          <h2 className="mb-4 text-lg font-semibold text-white">
-            Отзывы ({trainer.trainerReviews.length})
-          </h2>
+          <h2 className="mb-4 text-lg font-semibold text-white">Отзывы ({trainer.trainerReviews.length})</h2>
           <div className="space-y-4">
             {trainer.trainerReviews.map((review) => (
               <div
@@ -121,7 +159,6 @@ export default async function TrainerDetailPage({
           </div>
         </section>
 
-        {/* Кнопка записи */}
         <div className="pb-4">
           <Link
             href="/cabinet/dashboard/schedule"

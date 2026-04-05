@@ -1,78 +1,36 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ChevronLeft, ShoppingBag, Sun, TowelRack, Lock, Droplets, Apple } from "lucide-react";
+import { ChevronLeft, ShoppingBag, Sun, TowelRack, Lock, Apple, Droplets } from "lucide-react";
+import { shopCatalogFallback } from "@/lib/cabinetUi";
+import type { ShopCatalogFallbackItem } from "@/lib/cabinetUi";
+import { useApi } from "@/lib/ws-api";
 
-const shopItems = [
-  {
-    id: "towel",
-    name: "Полотенце",
-    price: 150,
-    desc: "Махровое полотенце для зала и душа",
-    icon: TowelRack,
-    category: "Расходники",
-  },
-  {
-    id: "sauna",
-    name: "Проход в солярий",
-    price: 200,
-    desc: "1 сеанс до 10 минут",
-    icon: Sun,
-    category: "Услуги",
-  },
-  {
-    id: "sauna-5",
-    name: "Солярий 5 сеансов",
-    price: 850,
-    desc: "5 посещений солярия",
-    icon: Sun,
-    category: "Услуги",
-  },
-  {
-    id: "lock",
-    name: "Замок для шкафчика",
-    price: 250,
-    desc: "Кодовый замок",
-    icon: Lock,
-    category: "Аксессуары",
-  },
-  {
-    id: "water",
-    name: "Вода 0.5 л",
-    price: 80,
-    desc: "Питьевая вода",
-    icon: Droplets,
-    category: "Питание",
-  },
-  {
-    id: "protein",
-    name: "Протеиновый батончик",
-    price: 120,
-    desc: "После тренировки",
-    icon: Apple,
-    category: "Питание",
-  },
-  {
-    id: "shake",
-    name: "Протеиновый коктейль",
-    price: 250,
-    desc: "На выбор: шоколад, ваниль, клубника",
-    icon: Droplets,
-    category: "Питание",
-  },
-  {
-    id: "towel-set",
-    name: "Набор полотенец",
-    price: 399,
-    desc: "2 полотенца (большое + малое)",
-    icon: TowelRack,
-    category: "Расходники",
-  },
-];
+function shopIconFromHint(h: ShopCatalogFallbackItem["iconHint"]) {
+  switch (h) {
+    case "sun":
+      return Sun;
+    case "lock":
+      return Lock;
+    case "droplets":
+      return Droplets;
+    case "apple":
+      return Apple;
+    default:
+      return TowelRack;
+  }
+}
 
 export default function ShopPage() {
+  const api = useApi();
   const [cart, setCart] = useState<Record<string, number>>({});
+  const [items, setItems] = useState<
+    { id: string; name: string; price: number; desc: string; icon: typeof Sun; category: string }[]
+  >([]);
+  const [catalogFetched, setCatalogFetched] = useState(false);
+  const [isOrdering, setIsOrdering] = useState(false);
+  const [orderError, setOrderError] = useState<string>("");
 
   const addToCart = (id: string) => {
     setCart((c) => ({ ...c, [id]: (c[id] ?? 0) + 1 }));
@@ -88,10 +46,66 @@ export default function ShopPage() {
   };
 
   const cartCount = Object.values(cart).reduce((a, b) => a + b, 0);
-  const total = Object.entries(cart).reduce(
-    (sum, [id, qty]) => sum + (shopItems.find((i) => i.id === id)?.price ?? 0) * qty,
-    0
+  const catalogItems = useMemo(() => {
+    if (items.length > 0) return items;
+    return shopCatalogFallback.map((it) => ({
+      id: it.id,
+      name: it.name,
+      price: it.price,
+      desc: it.desc,
+      icon: shopIconFromHint(it.iconHint),
+      category: it.category,
+    }));
+  }, [items]);
+
+  const total = useMemo(
+    () =>
+      Object.entries(cart).reduce(
+        (sum, [id, qty]) => sum + (catalogItems.find((i) => i.id === id)?.price ?? 0) * qty,
+        0,
+      ),
+    [cart, catalogItems],
   );
+
+  useEffect(() => {
+    if (!api) return;
+    let alive = true;
+
+    const mapItems = (r: { Items?: { Id?: unknown; Name?: unknown; Price?: unknown; Category?: unknown }[] }) =>
+      (r?.Items ?? []).map((it) => {
+        const category = String(it.Category ?? "Товары");
+        const icon =
+          category === "Услуги" ? Sun :
+          category === "Питание" ? Apple :
+          category === "Аксессуары" ? Lock :
+          TowelRack;
+
+        return {
+          id: String(it.Id),
+          name: String(it.Name),
+          price: Number(it.Price),
+          desc: "",
+          icon,
+          category,
+        };
+      });
+
+    void api
+      .shopItemGetAll({ Limit: 500 })
+      .then((r) => {
+        if (!alive) return;
+        setItems(mapItems(r));
+      })
+      .catch(() => {
+        // ignore (empty state)
+      })
+      .finally(() => {
+        if (alive) setCatalogFetched(true);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [api]);
 
   return (
     <div className="p-4 pb-24 lg:p-8">
@@ -122,7 +136,7 @@ export default function ShopPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {shopItems.map((item) => {
+        {catalogItems.map((item) => {
           const Icon = item.icon;
           const qty = cart[item.id] ?? 0;
           return (
@@ -175,12 +189,44 @@ export default function ShopPage() {
             <div>
               <p className="text-sm text-gray-400">Товаров в корзине: {cartCount}</p>
               <p className="text-xl font-bold text-white">{total} ₽</p>
+              {orderError ? <p className="mt-1 text-xs text-red-400">{orderError}</p> : null}
             </div>
             <button
               type="button"
+              disabled={!api || isOrdering || !catalogFetched || items.length === 0}
+              title={
+                !catalogFetched
+                  ? "Загрузка каталога…"
+                  : items.length === 0
+                    ? "Каталог с сервера пуст — оформление отключено"
+                    : undefined
+              }
+              onClick={() => {
+                if (!api || items.length === 0) return;
+                setOrderError("");
+                setIsOrdering(true);
+                const payload = Object.entries(cart).map(([id, qty]) => {
+                  const catalog = catalogItems.find((i) => i.id === id)
+                  return {
+                    ItemId: Number(id),
+                    Quantity: qty,
+                    Name: catalog?.name ?? "",
+                  }
+                })
+                void api
+                  .userOrderCreate({ OrderItems: payload })
+                  .then(() => {
+                    setCart({});
+                  })
+                  .catch((e: unknown) => {
+                    const msg = e instanceof Error ? e.message : "Ошибка оформления заказа";
+                    setOrderError(String(msg));
+                  })
+                  .finally(() => setIsOrdering(false));
+              }}
               className="rounded-lg bg-[#003F93] px-6 py-3 font-medium text-white transition hover:bg-[#055ED5]"
             >
-              Оформить заказ
+              {isOrdering ? "Оформляем…" : "Оформить заказ"}
             </button>
           </div>
         </div>

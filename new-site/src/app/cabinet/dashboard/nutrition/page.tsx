@@ -1,30 +1,29 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Utensils, Droplets, Apple, Flame, Check, Coffee, Sun, Moon } from "lucide-react";
-import { useNutritionStore, dateKey, type MealEntry, type MealType } from "@/stores/nutritionStore";
+import {
+  nutritionDateKey,
+  nutritionDiarySampleMeals,
+  type NutritionMealEntry,
+  type NutritionMealType,
+} from "@/lib/cabinetUi";
+import { useApi } from "@/lib/ws-api";
 
 const shortDays = ["пн", "вт", "ср", "чт", "пт", "сб", "вс"];
-const mealLabels: Record<MealType, string> = {
+const mealLabels: Record<NutritionMealType, string> = {
   breakfast: "Завтрак",
   lunch: "Обед",
   dinner: "Ужин",
   snack: "Перекус",
 };
-const mealIcons: Record<MealType, typeof Coffee> = {
+const mealIcons: Record<NutritionMealType, typeof Coffee> = {
   breakfast: Coffee,
   lunch: Sun,
   dinner: Moon,
   snack: Apple,
 };
-
-const sampleMeals: MealEntry[] = [
-  { id: "s1", type: "breakfast", time: "08:00", name: "Овсянка с бананом", calories: 320 },
-  { id: "s2", type: "lunch", time: "13:00", name: "Куриная грудка с рисом и овощами", calories: 450 },
-  { id: "s3", type: "snack", time: "16:00", name: "Йогурт, орехи", calories: 180 },
-  { id: "s4", type: "dinner", time: "19:00", name: "Рыба на пару, салат", calories: 380 },
-];
 
 const dailyTips = [
   { icon: Droplets, title: "Вода", text: "1,5–2 литра воды в день. Пейте за 30 минут до еды и между приёмами пищи." },
@@ -41,12 +40,101 @@ const recommendations = [
 ];
 
 export default function NutritionPage() {
+  const api = useApi();
   const [selectedDate, setSelectedDate] = useState(new Date());
-  const { meals } = useNutritionStore();
+  const [serverMeals, setServerMeals] = useState<Record<string, NutritionMealEntry[]>>({});
+  const [isSaving, setIsSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [newType, setNewType] = useState<NutritionMealType>("breakfast");
+  const [newTime, setNewTime] = useState("08:00");
+  const [newName, setNewName] = useState("");
+  const [newCalories, setNewCalories] = useState<string>("");
 
-  const key = dateKey(selectedDate);
-  const dayMeals = meals[key]?.length ? meals[key] : sampleMeals;
-  const isToday = dateKey(selectedDate) === dateKey(new Date());
+  const key = nutritionDateKey(selectedDate);
+  const dayMeals = serverMeals[key] ?? [];
+  const displayMeals =
+    !api && dayMeals.length === 0 ? nutritionDiarySampleMeals : dayMeals;
+
+  useEffect(() => {
+    if (!api) return;
+    let alive = true;
+    api
+      .userMealQuery({ Date: selectedDate })
+      .then((r) => {
+        if (!alive) return;
+        setError("");
+        const items: NutritionMealEntry[] = (r?.Meals ?? []).map((m) => ({
+          id: String(m.Id),
+          type: (m.Type as NutritionMealType) ?? "snack",
+          time: String(m.Time ?? ""),
+          name: String(m.Name ?? ""),
+          calories: m.Calories ? Number(m.Calories) : undefined,
+        }));
+        setServerMeals((prev) => ({ ...prev, [key]: items }));
+      })
+      .catch(() => {
+        // ignore (empty state)
+      });
+    return () => {
+      alive = false;
+    };
+  }, [api, selectedDate, key]);
+
+  const removeMeal = async (mealId: string) => {
+    if (!api) return;
+    setIsSaving(true);
+    setError("");
+    try {
+      await api.userMealDelete({ Id: Number(mealId) });
+      const r = await api.userMealQuery({ Date: selectedDate });
+      const items: NutritionMealEntry[] = (r?.Meals ?? []).map((m) => ({
+        id: String(m.Id),
+        type: (m.Type as NutritionMealType) ?? "snack",
+        time: String(m.Time ?? ""),
+        name: String(m.Name ?? ""),
+        calories: m.Calories ? Number(m.Calories) : undefined,
+      }));
+      setServerMeals((prev) => ({ ...prev, [key]: items }));
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : "Ошибка удаления";
+      setError(String(msg));
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const addMeal = async () => {
+    if (!api) return;
+    if (!newName.trim()) return;
+    setIsSaving(true);
+    setError("");
+    try {
+      const calories = newCalories.trim() ? Number(newCalories) : undefined;
+      await api.userMealAdd({
+        Date: selectedDate,
+        Type: newType,
+        Time: newTime,
+        Name: newName.trim(),
+        Calories: calories && Number.isFinite(calories) ? calories : undefined,
+      });
+      setNewName("");
+      setNewCalories("");
+      const r = await api.userMealQuery({ Date: selectedDate });
+      const items: NutritionMealEntry[] = (r?.Meals ?? []).map((m) => ({
+        id: String(m.Id),
+        type: (m.Type as NutritionMealType) ?? "snack",
+        time: String(m.Time ?? ""),
+        name: String(m.Name ?? ""),
+        calories: m.Calories ? Number(m.Calories) : undefined,
+      }));
+      setServerMeals((prev) => ({ ...prev, [key]: items }));
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : "Ошибка добавления";
+      setError(String(msg));
+    } finally {
+      setIsSaving(false);
+    }
+  };
 
   const getWeekDates = () => {
     const dates: { date: Date; day: string; num: number; isSelected: boolean; isToday: boolean }[] = [];
@@ -60,8 +148,8 @@ export default function NutritionPage() {
         date: d,
         day: shortDays[dayNum === 0 ? 6 : dayNum - 1],
         num: d.getDate(),
-        isSelected: dateKey(d) === key,
-        isToday: dateKey(d) === dateKey(new Date()),
+        isSelected: nutritionDateKey(d) === key,
+        isToday: nutritionDateKey(d) === nutritionDateKey(new Date()),
       });
     }
     return dates;
@@ -142,7 +230,7 @@ export default function NutritionPage() {
         </div>
 
         <div className="space-y-3">
-          {dayMeals.map((meal) => {
+          {displayMeals.map((meal) => {
             const Icon = mealIcons[meal.type];
             return (
               <div
@@ -159,15 +247,81 @@ export default function NutritionPage() {
                     <p className="mt-1 text-sm text-gray-400">{meal.calories} ккал</p>
                   )}
                 </div>
+                <button
+                  type="button"
+                  disabled={!api || isSaving || meal.id.startsWith("s")}
+                  onClick={() => void removeMeal(meal.id)}
+                  className="shrink-0 rounded-lg border border-white/10 px-3 py-2 text-xs text-gray-300 transition hover:bg-white/10 disabled:opacity-50"
+                >
+                  Удалить
+                </button>
               </div>
             );
           })}
         </div>
-        {!meals[key]?.length && (
-          <p className="mt-3 text-center text-sm text-gray-500">
-            {isToday ? "Примерный план питания на сегодня" : "Записей нет"}
-          </p>
-        )}
+        <div className="mt-6 rounded-xl border border-white/10 bg-white/5 p-4">
+          <h3 className="mb-3 text-sm font-semibold text-white">Добавить</h3>
+          <div className="grid gap-3 sm:grid-cols-4">
+            <label className="text-xs text-gray-400">
+              Тип
+              <select
+                value={newType}
+                onChange={(e) => setNewType(e.target.value as NutritionMealType)}
+                className="mt-1 w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white outline-none"
+              >
+                <option value="breakfast">Завтрак</option>
+                <option value="lunch">Обед</option>
+                <option value="dinner">Ужин</option>
+                <option value="snack">Перекус</option>
+              </select>
+            </label>
+            <label className="text-xs text-gray-400">
+              Время
+              <input
+                type="time"
+                value={newTime}
+                onChange={(e) => setNewTime(e.target.value)}
+                className="mt-1 w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white outline-none"
+              />
+            </label>
+            <label className="text-xs text-gray-400 sm:col-span-2">
+              Название
+              <input
+                value={newName}
+                onChange={(e) => setNewName(e.target.value)}
+                placeholder="Например: творог"
+                className="mt-1 w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white outline-none"
+              />
+            </label>
+            <label className="text-xs text-gray-400 sm:col-span-2">
+              Калории (опц.)
+              <input
+                inputMode="numeric"
+                value={newCalories}
+                onChange={(e) => setNewCalories(e.target.value)}
+                placeholder="320"
+                className="mt-1 w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white outline-none"
+              />
+            </label>
+            <div className="sm:col-span-2 flex items-end">
+              <button
+                type="button"
+                disabled={!api || isSaving || !newName.trim()}
+                onClick={() => void addMeal()}
+                className="w-full rounded-lg bg-[#003F93] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#055ED5] disabled:opacity-50"
+              >
+                {isSaving ? "Сохраняем…" : "Добавить"}
+              </button>
+            </div>
+          </div>
+        </div>
+        {error ? <p className="mt-3 text-center text-sm text-red-400">{error}</p> : null}
+        {displayMeals.length === 0 ? (
+          <p className="mt-3 text-center text-sm text-gray-500">Записей нет</p>
+        ) : null}
+        {!api && displayMeals === nutritionDiarySampleMeals ? (
+          <p className="mt-2 text-center text-xs text-gray-500">Пример дня — войдите в кабинет, чтобы вести дневник на сервере.</p>
+        ) : null}
       </section>
 
       {/* Основные принципы */}

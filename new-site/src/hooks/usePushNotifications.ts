@@ -1,10 +1,12 @@
 "use client";
 
 import { useState, useCallback } from "react";
+import { useApi } from "@/lib/ws-api";
 
 type PushStatus = "idle" | "requesting" | "subscribing" | "subscribed" | "unsupported" | "denied" | "error";
 
 export function usePushNotifications(userId?: string) {
+  const api = useApi();
   const [status, setStatus] = useState<PushStatus>("idle");
   const [error, setError] = useState<string | null>(null);
 
@@ -41,19 +43,23 @@ export function usePushNotifications(userId?: string) {
         applicationServerKey: urlBase64ToUint8Array(vapidKey) as BufferSource,
       });
 
-      const res = await fetch("/api/push/subscribe", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          subscription: subscription.toJSON(),
-          userId: userId || subscription.endpoint,
-        }),
-      });
+      if (!api) throw new Error("Нет подключения к серверу");
+      const json = subscription.toJSON() as {
+        endpoint?: string;
+        expirationTime?: unknown;
+        keys?: { p256dh?: unknown; auth?: unknown };
+      };
+      const p256dh = json?.keys?.p256dh;
+      const auth = json?.keys?.auth;
+      if (!p256dh || !auth) throw new Error("Некорректная подписка браузера");
 
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        throw new Error(data.error || "Ошибка при сохранении подписки");
-      }
+      await api.userPushSubscriptionAdd({
+        Endpoint: subscription.endpoint,
+        P256dh: String(p256dh),
+        Auth: String(auth),
+        ExpirationTime:
+          typeof json?.expirationTime === "number" ? new Date(json.expirationTime) : undefined,
+      });
 
       setStatus("subscribed");
       return true;
@@ -72,28 +78,36 @@ export function usePushNotifications(userId?: string) {
       );
       return false;
     }
-  }, [userId]);
+  }, [api]);
+
+  const unsubscribe = useCallback(async () => {
+    if (typeof window === "undefined" || !("serviceWorker" in navigator)) return false;
+    if (!api) throw new Error("Нет подключения к серверу");
+
+    const registration = await navigator.serviceWorker.getRegistration();
+    const sub = await registration?.pushManager.getSubscription();
+    const endpoint = sub?.endpoint;
+    if (endpoint) {
+      await api.userPushSubscriptionDelete({ Endpoint: endpoint });
+      await sub.unsubscribe().catch(() => {});
+    }
+    setStatus("idle");
+    return true;
+  }, [api]);
 
   const sendTestNotification = useCallback(async () => {
-    const res = await fetch("/api/push/send", {
+    await fetch("/api/push/send", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         title: "Sportmax",
-        body: "Это тестовое уведомление из личного кабинета!",
-        url: "/cabinet/dashboard",
+        body: "Тестовое уведомление",
+        userId: userId || undefined,
       }),
     });
+  }, [userId]);
 
-    if (!res.ok) {
-      const data = await res.json().catch(() => ({}));
-      throw new Error(data.error || "Ошибка отправки");
-    }
-
-    return res.json();
-  }, []);
-
-  return { status, error, subscribe, sendTestNotification };
+  return { status, error, subscribe, unsubscribe, sendTestNotification };
 }
 
 function urlBase64ToUint8Array(base64String: string): Uint8Array {

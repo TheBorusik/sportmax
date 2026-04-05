@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { useAuthStore } from "@/stores/authStore";
+import { useWebSocket } from "@theborusik/ws-react";
 import {
   LayoutDashboard,
   Calendar,
@@ -40,7 +40,7 @@ export default function CabinetDashboardLayout({
 }) {
   const router = useRouter();
   const pathname = usePathname();
-  const { isAuthenticated, user, logout } = useAuthStore();
+  const { isAuthenticated, ws } = useWebSocket();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -49,9 +49,12 @@ export default function CabinetDashboardLayout({
     }
   }, [isAuthenticated, router]);
 
-  const handleLogout = () => {
-    logout();
-    router.replace("/cabinet");
+  const handleLogout = async () => {
+    try {
+      await ws?.logout();
+    } finally {
+      router.replace("/cabinet");
+    }
   };
 
   if (!isAuthenticated) {
