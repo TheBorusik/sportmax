@@ -1,0 +1,344 @@
+"use client";
+
+import { useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { useAuthStore } from "@/stores/authStore";
+import { useProfileStore, type ProfileData } from "@/stores/profileStore";
+import { usePersonalTrainingStore } from "@/stores/personalTrainingStore";
+import { PushNotificationToggle } from "@/components/cabinet/PushNotificationToggle";
+import { getTrainerById } from "@/lib/trainersData";
+import {
+  User,
+  Bell,
+  ChevronRight,
+  MessageCircle,
+  Dumbbell,
+  Utensils,
+  BookOpen,
+  Settings,
+  Users,
+} from "lucide-react";
+
+const inputClass = "mt-1 w-full rounded-lg border border-white/20 bg-white/5 px-4 py-2 text-white placeholder-gray-500 focus:border-[#003F93] focus:outline-none focus:ring-1 focus:ring-[#003F93]";
+
+export default function ProfilePage() {
+  const { user, updateUser } = useAuthStore();
+  const { profile, updateProfile } = useProfileStore();
+  const [isEditing, setIsEditing] = useState(false);
+  const [editName, setEditName] = useState(user?.name ?? "");
+  const [editPhone, setEditPhone] = useState(user?.phone ?? "");
+  const [editEmail, setEditEmail] = useState(user?.email ?? "example@mail.ru");
+  const [editProfile, setEditProfile] = useState<ProfileData>({});
+  const { package: personalPackage } = usePersonalTrainingStore();
+
+  const resetEdit = () => {
+    setEditName(user?.name ?? "");
+    setEditPhone(user?.phone ?? "");
+    setEditEmail(user?.email ?? "example@mail.ru");
+    setEditProfile({ ...profile });
+    setIsEditing(false);
+  };
+  const trainer = personalPackage ? getTrainerById(personalPackage.trainerId) : null;
+
+  return (
+    <div className="p-4 pb-20 lg:p-8">
+      {/* User header */}
+      <div className="mb-6 flex items-center justify-between rounded-xl bg-[#003F93]/20 p-5">
+        <div className="flex items-center gap-4">
+          <div className="flex size-14 items-center justify-center rounded-full bg-white/10">
+            <User className="size-7 text-white" />
+          </div>
+          <div>
+            <h1 className="text-xl font-bold text-white">{user?.name}</h1>
+            <p className="text-sm text-gray-400">╨Я╨╛╨┤╨┐╨╕╤Б╨║╨░ ╨░╨║╤В╨╕╨▓╨╜╨░</p>
+          </div>
+        </div>
+        <Link
+          href="#"
+          className="rounded-lg p-2 text-gray-400 transition hover:bg-white/10 hover:text-white"
+          aria-label="╨Э╨░╤Б╤В╤А╨╛╨╣╨║╨╕"
+        >
+          <Settings className="size-5" />
+        </Link>
+      </div>
+
+      {/* ╨С╨░╨╗╨░╨╜╤Б */}
+      <div className="mb-6 flex items-center justify-between rounded-xl border border-white/10 bg-white/5 p-5">
+        <div>
+          <p className="text-sm text-gray-400">╨С╨░╨╗╨░╨╜╤Б</p>
+          <p className="text-2xl font-bold text-white">0 тВ╜</p>
+        </div>
+        <button
+          type="button"
+          className="rounded-lg bg-[#003F93] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#055ED5]"
+        >
+          ╨Я╨╛╨┐╨╛╨╗╨╜╨╕╤В╤М
+        </button>
+      </div>
+
+      {/* ╨Я╨╛╨┤╨┐╨╕╤Б╨║╨╕ */}
+      <section className="mb-6">
+        <Link
+          href="/cabinet/dashboard/subscription"
+          className="mb-2 flex items-center justify-between text-sm text-gray-400"
+        >
+          <span>╨Я╨╛╨┤╨┐╨╕╤Б╨║╨╕</span>
+          <ChevronRight className="size-4" />
+        </Link>
+        <div className="overflow-hidden rounded-xl bg-gradient-to-br from-[#003F93] to-[#055ED5] p-6">
+          <div className="flex items-start justify-between">
+            <div>
+              <h2 className="text-xl font-bold text-white">╨С╨╡╨╖╨╗╨╕╨╝╨╕╤В Plus</h2>
+              <p className="mt-1 text-sm text-white/80">
+                15.06.2025 ╤Б╨╗╨╡╨┤╤Г╤О╤Й╨╕╨╣ ╨┐╨╗╨░╤В╤С╨╢ тАв 2 999 тВ╜
+              </p>
+              <Link
+                href="/cabinet/dashboard/subscription"
+                className="mt-2 inline-block text-sm text-white/90 underline hover:text-white"
+              >
+                ╨Я╨╛╨┤╤А╨╛╨▒╨╜╨╡╨╡ тЖТ
+              </Link>
+            </div>
+            <div className="flex flex-col items-center rounded-full border-2 border-white/30 px-4 py-2">
+              <span className="text-2xl font-bold text-white">94</span>
+              <span className="text-xs text-white/80">╨┤╨╡╨╜╤М</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ╨Ь╨╛╨╣ ╤В╤А╨╡╨╜╨╡╤А тАФ ╨┐╨░╨║╨╡╤В ╨┐╨╡╤А╤Б╨╛╨╜╨░╨╗╤М╨╜╤Л╤Е ╤В╤А╨╡╨╜╨╕╤А╨╛╨▓╨╛╨║ ╨╕╨╗╨╕ ╨▓╤Л╨▒╨╛╤А ╤В╤А╨╡╨╜╨╡╤А╨░ */}
+      <section className="mb-6">
+        <h2 className="mb-3 flex items-center gap-2 text-lg font-semibold text-white">
+          <Users className="size-5" />
+          ╨Ь╨╛╨╣ ╤В╤А╨╡╨╜╨╡╤А
+        </h2>
+        {trainer && personalPackage ? (
+          <Link
+            href={`/cabinet/dashboard/trainers/${trainer.id}`}
+            className="flex gap-4 overflow-hidden rounded-xl border border-white/10 bg-white/5 p-4 transition hover:border-white/20 hover:bg-white/10"
+          >
+            <div className="relative size-20 shrink-0 overflow-hidden rounded-xl bg-[#25262e]">
+              <Image
+                src={`https://picsum.photos/seed/${trainer.photoSeed}/200/200`}
+                alt={trainer.name}
+                fill
+                className="object-cover"
+                sizes="80px"
+                unoptimized
+              />
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="font-semibold text-white">{trainer.name}</p>
+              <p className="mt-1 text-sm text-gray-400">{personalPackage.packageName}</p>
+              <p className="mt-2 text-lg font-bold text-white">
+                {personalPackage.sessionsLeft > 0
+                  ? `╨Ю╤Б╤В╨░╨╗╨╛╤Б╤М ${personalPackage.sessionsLeft} ╨╕╨╖ ${personalPackage.totalSessions} ╤В╤А╨╡╨╜╨╕╤А╨╛╨▓╨╛╨║`
+                  : `╨Я╨░╨║╨╡╤В ╨╕╤Б╨┐╨╛╨╗╤М╨╖╨╛╨▓╨░╨╜ (${personalPackage.totalSessions} ╤В╤А╨╡╨╜╨╕╤А╨╛╨▓╨╛╨║)`}
+              </p>
+              <span className="mt-2 inline-block text-sm text-[#003F93]">
+                ╨Я╨╛╨┤╤А╨╛╨▒╨╜╨╡╨╡ тЖТ
+              </span>
+            </div>
+            <ChevronRight className="size-5 shrink-0 self-center text-gray-500" />
+          </Link>
+        ) : (
+          <Link
+            href="/cabinet/dashboard/trainers"
+            className="flex gap-4 overflow-hidden rounded-xl border border-dashed border-white/20 bg-white/5 p-5 transition hover:border-[#003F93]/50 hover:bg-white/10"
+          >
+            <div className="flex size-16 shrink-0 items-center justify-center rounded-xl bg-[#003F93]/20">
+              <Users className="size-8 text-[#003F93]" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="font-semibold text-white">╨Т╤Л╨▒╨╡╤А╨╕╤В╨╡ ╤В╤А╨╡╨╜╨╡╤А╨░</p>
+              <p className="mt-1 text-sm text-gray-400">
+                ╨Ч╨░╨┐╨╕╤И╨╕╤В╨╡╤Б╤М ╨╜╨░ ╨┐╨╡╤А╤Б╨╛╨╜╨░╨╗╤М╨╜╤Л╨╡ ╤В╤А╨╡╨╜╨╕╤А╨╛╨▓╨║╨╕ ╨╕ ╨┐╨╛╨╗╤Г╤З╨╕╤В╨╡ ╨╕╨╜╨┤╨╕╨▓╨╕╨┤╤Г╨░╨╗╤М╨╜╤Л╨╣ ╨┐╨╗╨░╨╜
+              </p>
+              <span className="mt-3 inline-block text-sm font-medium text-[#003F93]">
+                ╨Ъ ╤В╤А╨╡╨╜╨╡╤А╤Б╨║╨╛╨╝╤Г ╤Б╨╛╤Б╤В╨░╨▓╤Г тЖТ
+              </span>
+            </div>
+            <ChevronRight className="size-5 shrink-0 self-center text-gray-500" />
+          </Link>
+        )}
+      </section>
+
+      {/* ╨Я╨╛╨╝╨╛╤Й╨╜╨╕╨║ */}
+      <div className="mb-6 flex items-center justify-between rounded-xl border border-white/10 bg-white/5 p-5">
+        <div className="flex items-center gap-3">
+          <div className="flex size-10 items-center justify-center rounded-lg bg-[#003F93]/20">
+            <MessageCircle className="size-5 text-[#003F93]" />
+          </div>
+          <div>
+            <p className="font-semibold text-white">╨Я╨╛╨╝╨╛╤Й╨╜╨╕╨║ Sportmax</p>
+            <p className="text-sm text-gray-400">╨Ь╨╛╨╝╨╡╨╜╤В╨░╨╗╤М╨╜╤Л╨╡ ╨╛╤В╨▓╨╡╤В╤Л 24/7</p>
+          </div>
+        </div>
+        <Link href="#" className="text-sm font-medium text-[#003F93] hover:underline">
+          ╨Э╨░╨┐╨╕╤Б╨░╤В╤М тЖТ
+        </Link>
+      </div>
+
+      {/* ╨б╨╡╤В╨║╨░ ╤Б╨╡╤А╨▓╨╕╤Б╨╛╨▓ */}
+      <div className="mb-8 grid grid-cols-2 gap-4">
+        <Link
+          href="/cabinet/dashboard/trainer-recommendations"
+          className="flex flex-col items-center gap-2 rounded-xl border border-white/10 bg-white/5 p-5 transition hover:border-[#003F93]/50 hover:bg-white/10"
+        >
+          <Users className="size-8 text-[#003F93]" />
+          <span className="text-center text-sm font-medium text-white">╨а╨╡╨║╨╛╨╝╨╡╨╜╨┤╨░╤Ж╨╕╨╕ ╤В╤А╨╡╨╜╨╡╤А╨░</span>
+        </Link>
+        <Link
+          href="/cabinet/dashboard/body-analysis"
+          className="flex flex-col items-center gap-2 rounded-xl border border-white/10 bg-white/5 p-5 transition hover:border-[#003F93]/50 hover:bg-white/10"
+        >
+          <Dumbbell className="size-8 text-[#003F93]" />
+          <span className="text-center text-sm font-medium text-white">╨Р╨╜╨░╨╗╨╕╨╖ ╤Б╨╛╤Б╤В╨░╨▓╨░ ╤В╨╡╨╗╨░</span>
+        </Link>
+        <Link
+          href="/cabinet/dashboard/nutrition"
+          className="flex flex-col items-center gap-2 rounded-xl border border-white/10 bg-white/5 p-5 transition hover:border-[#003F93]/50 hover:bg-white/10"
+        >
+          <Utensils className="size-8 text-[#003F93]" />
+          <span className="text-center text-sm font-medium text-white">╨а╨╡╨║╨╛╨╝╨╡╨╜╨┤╨░╤Ж╨╕╤П ╨┐╨╛ ╨┐╨╕╤В╨░╨╜╨╕╤О</span>
+        </Link>
+        <Link
+          href="#"
+          className="flex flex-col items-center gap-2 rounded-xl border border-white/10 bg-white/5 p-5 transition hover:border-[#003F93]/50 hover:bg-white/10"
+        >
+          <BookOpen className="size-8 text-[#003F93]" />
+          <span className="text-center text-sm font-medium text-white">╨Ш╨╜╤Б╤В╤А╤Г╨║╤Ж╨╕╨╕ ╨║ ╤В╤А╨╡╨╜╨░╨╢╤С╤А╨░╨╝</span>
+        </Link>
+      </div>
+
+      {/* ╨Я╨╡╤А╤Б╨╛╨╜╨░╨╗╤М╨╜╤Л╨╡ ╨┤╨░╨╜╨╜╤Л╨╡ */}
+      <section className="mb-6 rounded-xl border border-white/10 bg-white/5 p-6">
+        <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold text-white">
+          <User className="size-5" />
+          ╨Я╨╡╤А╤Б╨╛╨╜╨░╨╗╤М╨╜╤Л╨╡ ╨┤╨░╨╜╨╜╤Л╨╡
+        </h2>
+        {isEditing ? (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              updateUser({ name: editName, phone: editPhone, email: editEmail || undefined });
+              updateProfile(editProfile);
+              setIsEditing(false);
+            }}
+            className="space-y-4"
+          >
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor="profile-name" className="block text-sm text-gray-400">╨Ш╨╝╤П</label>
+                <input id="profile-name" type="text" value={editName} onChange={(e) => setEditName(e.target.value)} className={inputClass} required />
+              </div>
+              <div>
+                <label htmlFor="profile-phone" className="block text-sm text-gray-400">╨в╨╡╨╗╨╡╤Д╨╛╨╜</label>
+                <input id="profile-phone" type="tel" value={editPhone} onChange={(e) => setEditPhone(e.target.value)} className={inputClass} required />
+              </div>
+              <div>
+                <label htmlFor="profile-email" className="block text-sm text-gray-400">Email</label>
+                <input id="profile-email" type="email" value={editEmail} onChange={(e) => setEditEmail(e.target.value)} className={inputClass} />
+              </div>
+              <div>
+                <label htmlFor="profile-birth" className="block text-sm text-gray-400">╨Ф╨░╤В╨░ ╤А╨╛╨╢╨┤╨╡╨╜╨╕╤П</label>
+                <input id="profile-birth" type="date" value={editProfile.birthDate ?? ""} onChange={(e) => setEditProfile({ ...editProfile, birthDate: e.target.value || undefined })} className={inputClass} />
+              </div>
+              <div>
+                <label htmlFor="profile-gender" className="block text-sm text-gray-400">╨Я╨╛╨╗</label>
+                <select id="profile-gender" value={editProfile.gender ?? ""} onChange={(e) => setEditProfile({ ...editProfile, gender: e.target.value || undefined })} className={inputClass}>
+                  <option value="">╨Э╨╡ ╤Г╨║╨░╨╖╨░╨╜</option>
+                  <option value="male">╨Ь╤Г╨╢╤Б╨║╨╛╨╣</option>
+                  <option value="female">╨Ц╨╡╨╜╤Б╨║╨╕╨╣</option>
+                </select>
+              </div>
+              <div>
+                <label htmlFor="profile-family" className="block text-sm text-gray-400">╨б╨╡╨╝╤М╤П</label>
+                <input id="profile-family" type="text" value={editProfile.family ?? ""} onChange={(e) => setEditProfile({ ...editProfile, family: e.target.value || undefined })} className={inputClass} placeholder="╨Ц╨╡╨╜╨░╤В, 2 ╨┤╨╡╤В╨╡╨╣" />
+              </div>
+              <div>
+                <label htmlFor="profile-car" className="block text-sm text-gray-400">╨Р╨▓╤В╨╛╨╝╨╛╨▒╨╕╨╗╤М</label>
+                <input id="profile-car" type="text" value={editProfile.car ?? ""} onChange={(e) => setEditProfile({ ...editProfile, car: e.target.value || undefined })} className={inputClass} placeholder="╨Ь╨░╤А╨║╨░, ╨╜╨╛╨╝╨╡╤А" />
+              </div>
+              <div>
+                <label htmlFor="profile-weight" className="block text-sm text-gray-400">╨Т╨╡╤Б (╨║╨│)</label>
+                <input id="profile-weight" type="text" inputMode="decimal" value={editProfile.weight ?? ""} onChange={(e) => setEditProfile({ ...editProfile, weight: e.target.value || undefined })} className={inputClass} placeholder="75" />
+              </div>
+              <div>
+                <label htmlFor="profile-height" className="block text-sm text-gray-400">╨а╨╛╤Б╤В (╤Б╨╝)</label>
+                <input id="profile-height" type="text" inputMode="decimal" value={editProfile.height ?? ""} onChange={(e) => setEditProfile({ ...editProfile, height: e.target.value || undefined })} className={inputClass} placeholder="178" />
+              </div>
+              <div className="sm:col-span-2">
+                <label htmlFor="profile-city" className="block text-sm text-gray-400">╨У╨╛╤А╨╛╨┤</label>
+                <input id="profile-city" type="text" value={editProfile.city ?? ""} onChange={(e) => setEditProfile({ ...editProfile, city: e.target.value || undefined })} className={inputClass} />
+              </div>
+              <div className="sm:col-span-2">
+                <label htmlFor="profile-address" className="block text-sm text-gray-400">╨Р╨┤╤А╨╡╤Б</label>
+                <input id="profile-address" type="text" value={editProfile.address ?? ""} onChange={(e) => setEditProfile({ ...editProfile, address: e.target.value || undefined })} className={inputClass} placeholder="╨г╨╗╨╕╤Ж╨░, ╨┤╨╛╨╝, ╨║╨▓╨░╤А╤В╨╕╤А╨░" />
+              </div>
+            </div>
+            <div className="flex gap-2">
+              <button type="submit" className="rounded-lg bg-[#003F93] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#055ED5]">
+                ╨б╨╛╤Е╤А╨░╨╜╨╕╤В╤М
+              </button>
+              <button type="button" onClick={resetEdit} className="rounded-lg border border-white/20 px-4 py-2 text-sm font-medium text-gray-300 transition hover:bg-white/5">
+                ╨Ю╤В╨╝╨╡╨╜╨░
+              </button>
+            </div>
+          </form>
+        ) : (
+          <>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div><label className="block text-sm text-gray-400">╨Ш╨╝╤П</label><p className="mt-1 font-medium text-white">{user?.name}</p></div>
+              <div><label className="block text-sm text-gray-400">╨в╨╡╨╗╨╡╤Д╨╛╨╜</label><p className="mt-1 font-medium text-white">{user?.phone}</p></div>
+              <div><label className="block text-sm text-gray-400">Email</label><p className="mt-1 font-medium text-white">{user?.email || "тАФ"}</p></div>
+              <div><label className="block text-sm text-gray-400">╨Ф╨░╤В╨░ ╤А╨╛╨╢╨┤╨╡╨╜╨╕╤П</label><p className="mt-1 font-medium text-white">{profile.birthDate ? new Date(profile.birthDate).toLocaleDateString("ru-RU") : "тАФ"}</p></div>
+              <div><label className="block text-sm text-gray-400">╨Я╨╛╨╗</label><p className="mt-1 font-medium text-white">{profile.gender === "male" ? "╨Ь╤Г╨╢╤Б╨║╨╛╨╣" : profile.gender === "female" ? "╨Ц╨╡╨╜╤Б╨║╨╕╨╣" : "тАФ"}</p></div>
+              <div><label className="block text-sm text-gray-400">╨б╨╡╨╝╤М╤П</label><p className="mt-1 font-medium text-white">{profile.family || "тАФ"}</p></div>
+              <div><label className="block text-sm text-gray-400">╨Р╨▓╤В╨╛╨╝╨╛╨▒╨╕╨╗╤М</label><p className="mt-1 font-medium text-white">{profile.car || "тАФ"}</p></div>
+              <div><label className="block text-sm text-gray-400">╨Т╨╡╤Б</label><p className="mt-1 font-medium text-white">{profile.weight ? `${profile.weight} ╨║╨│` : "тАФ"}</p></div>
+              <div><label className="block text-sm text-gray-400">╨а╨╛╤Б╤В</label><p className="mt-1 font-medium text-white">{profile.height ? `${profile.height} ╤Б╨╝` : "тАФ"}</p></div>
+              <div className="sm:col-span-2"><label className="block text-sm text-gray-400">╨У╨╛╤А╨╛╨┤</label><p className="mt-1 font-medium text-white">{profile.city || "тАФ"}</p></div>
+              <div className="sm:col-span-2"><label className="block text-sm text-gray-400">╨Р╨┤╤А╨╡╤Б</label><p className="mt-1 font-medium text-white">{profile.address || "тАФ"}</p></div>
+            </div>
+            <button type="button" onClick={() => { setEditName(user?.name ?? ""); setEditPhone(user?.phone ?? ""); setEditEmail(user?.email ?? "example@mail.ru"); setEditProfile({ ...profile }); setIsEditing(true); }} className="mt-4 rounded-lg bg-[#003F93] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#055ED5]">
+              ╨а╨╡╨┤╨░╨║╤В╨╕╤А╨╛╨▓╨░╤В╤М
+            </button>
+          </>
+        )}
+      </section>
+
+      {/* Push-╤Г╨▓╨╡╨┤╨╛╨╝╨╗╨╡╨╜╨╕╤П */}
+      <section className="mb-6">
+        <h2 className="mb-3 flex items-center gap-2 text-lg font-semibold text-white">
+          <Bell className="size-5" />
+          ╨г╨▓╨╡╨┤╨╛╨╝╨╗╨╡╨╜╨╕╤П
+        </h2>
+        <PushNotificationToggle userId={user?.phone} />
+      </section>
+
+      {/* ╨Э╨░╤Б╤В╤А╨╛╨╣╨║╨╕ ╤Г╨▓╨╡╨┤╨╛╨╝╨╗╨╡╨╜╨╕╨╣ */}
+      <section className="rounded-xl border border-white/10 bg-white/5 p-6">
+        <h3 className="mb-4 text-base font-semibold text-white">
+          ╨Ъ╨░╨║╨╕╨╡ ╤Г╨▓╨╡╨┤╨╛╨╝╨╗╨╡╨╜╨╕╤П ╨┐╨╛╨╗╤Г╤З╨░╤В╤М
+        </h3>
+        <div className="space-y-4">
+          <label className="flex cursor-pointer items-center justify-between">
+            <span className="text-gray-300">╨Э╨░╨┐╨╛╨╝╨╕╨╜╨░╨╜╨╕╤П ╨╛ ╨╖╨░╨┐╨╕╤Б╤П╤Е</span>
+            <input type="checkbox" defaultChecked className="h-4 w-4 rounded border-gray-600 bg-white/5" />
+          </label>
+          <label className="flex cursor-pointer items-center justify-between">
+            <span className="text-gray-300">╨Э╨╛╨▓╨╛╤Б╤В╨╕ ╨║╨╗╤Г╨▒╨░</span>
+            <input type="checkbox" defaultChecked className="h-4 w-4 rounded border-gray-600 bg-white/5" />
+          </label>
+          <label className="flex cursor-pointer items-center justify-between">
+            <span className="text-gray-300">╨Р╨║╤Ж╨╕╨╕ ╨╕ ╤Б╨║╨╕╨┤╨║╨╕</span>
+            <input type="checkbox" className="h-4 w-4 rounded border-gray-600 bg-white/5" />
+          </label>
+        </div>
+      </section>
+    </div>
+  );
+}

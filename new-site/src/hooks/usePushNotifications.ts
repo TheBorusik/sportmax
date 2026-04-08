@@ -96,7 +96,8 @@ export function usePushNotifications(userId?: string) {
   }, [api]);
 
   const sendTestNotification = useCallback(async () => {
-    await fetch("/api/push/send", {
+    const apiPrefix = process.env.NEXT_PUBLIC_BASE_PATH || "";
+    await fetch(`${apiPrefix}/api/push/send`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({

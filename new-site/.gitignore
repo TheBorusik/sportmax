@@ -12,6 +12,9 @@ dist
 # Env
 .env
 .env.local
+
+# Локальный npm-токен для Docker secret (не коммитить)
+.npmrc.local
 .env.development.local
 .env.test.local
 .env.production.local
