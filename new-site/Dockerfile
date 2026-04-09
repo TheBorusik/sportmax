@@ -15,10 +15,12 @@ WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
-# Сборка с префиксом маршрута /app (как за прокси)
 ARG NEXT_BASE_PATH=/app
 ENV NEXT_BASE_PATH=$NEXT_BASE_PATH
 ENV NEXT_PUBLIC_BASE_PATH=$NEXT_BASE_PATH
+# Включается из build-and-push.ps1 -Dev (1) или явным build-arg; иначе 0.
+ARG NEXT_PUBLIC_WS_CONSOLE_DEBUG=0
+ENV NEXT_PUBLIC_WS_CONSOLE_DEBUG=$NEXT_PUBLIC_WS_CONSOLE_DEBUG
 RUN npm run build
 
 FROM base AS runner

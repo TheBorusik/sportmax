@@ -1,12 +1,16 @@
-# Сборка sportmax-client и push в registry. Версия по умолчанию — следующая по списку тегов в registry (только числовые теги).
+# Сборка sportmax-client и push в registry.
+# Версия по умолчанию: следующий числовой тег (1,2,3,...) или при -Dev следующий dev-N (dev-1, dev-2, ...).
+# -Dev: тег dev-N, NEXT_PUBLIC_WS_CONSOLE_DEBUG=1; без -Dev: только число, логи WS в бандле выключены (0).
 # npm: BuildKit secret id=npmrc — файл с токеном для npm.theborusik.ru (по умолчанию %USERPROFILE%\.npmrc).
+# Registry API (автоверсия): только REGISTRY_USER / REGISTRY_PASSWORD — без чтения .docker\config.json (удобно для GitLab CI).
 param(
     [string]$Version = "",
     [string]$Registry = "registry.theborusik.ru",
     [string]$ImageName = "sportmax-client",
     [string]$BasePath = "/app",
     [string]$NpmrcSecretPath = "",
-    [switch]$PushLatest
+    [switch]$PushLatest,
+    [switch]$Dev
 )
 
 $ErrorActionPreference = "Stop"
@@ -14,7 +18,10 @@ $ErrorActionPreference = "Stop"
 function Get-NextVersion {
     param(
         [string]$Registry,
-        [string]$ImageName
+        [string]$ImageName,
+        [switch]$Dev,
+        [string]$RegistryUser,
+        [string]$RegistryPassword
     )
 
     Write-Host ""
@@ -23,28 +30,33 @@ function Get-NextVersion {
     try {
         $tagsUrl = "https://${Registry}/v2/${ImageName}/tags/list"
         $headers = @{}
-
-        $dockerConfigPath = Join-Path $env:USERPROFILE ".docker\config.json"
-        if (Test-Path $dockerConfigPath) {
-            try {
-                $dockerConfig = Get-Content $dockerConfigPath -Raw | ConvertFrom-Json
-                if ($dockerConfig.auths.PSObject.Properties.Name -contains $Registry) {
-                    $authString = $dockerConfig.auths.$Registry.auth
-                    $bytes = [System.Convert]::FromBase64String($authString)
-                    $authHeader = [System.Text.Encoding]::UTF8.GetString($bytes)
-                    $headers["Authorization"] = "Basic $authHeader"
-                    Write-Host "Используется авторизация из docker config" -ForegroundColor Green
-                }
-            }
-            catch {
-                Write-Host "Не удалось прочитать авторизацию из docker config: $_" -ForegroundColor Yellow
-            }
+        if ($RegistryUser -and $RegistryPassword) {
+            $authPair = "${RegistryUser}:${RegistryPassword}"
+            $authBytes = [System.Text.Encoding]::UTF8.GetBytes($authPair)
+            $headers["Authorization"] = "Basic " + [Convert]::ToBase64String($authBytes)
         }
 
         $response = Invoke-RestMethod -Uri $tagsUrl -Headers $headers -Method Get -ErrorAction Stop
         $tags = $response.tags
 
         if ($tags -and $tags.Count -gt 0) {
+            if ($Dev) {
+                $devNums = @()
+                foreach ($t in $tags) {
+                    if ($t -match '^dev-(\d+)$') {
+                        $devNums += [int]$Matches[1]
+                    }
+                }
+                if ($devNums.Count -gt 0) {
+                    $maxN = ($devNums | Measure-Object -Maximum).Maximum
+                    $newN = $maxN + 1
+                    Write-Host "Найден max dev-$maxN -> следующий: dev-$newN" -ForegroundColor Green
+                    return "dev-$newN"
+                }
+                Write-Host "Тегов dev-N нет -> dev-1" -ForegroundColor Yellow
+                return "dev-1"
+            }
+
             $numericTags = $tags | Where-Object { $_ -match '^\d+$' }
 
             if ($numericTags) {
@@ -55,11 +67,19 @@ function Get-NextVersion {
             }
         }
 
+        if ($Dev) {
+            Write-Host "Тегов нет -> dev-1" -ForegroundColor Yellow
+            return "dev-1"
+        }
         Write-Host "Числовых тегов нет -> версия 1" -ForegroundColor Yellow
         return "1"
     }
     catch {
         Write-Host "Не удалось получить список тегов: $_" -ForegroundColor Yellow
+        if ($Dev) {
+            Write-Host "Используем dev-1" -ForegroundColor Yellow
+            return "dev-1"
+        }
         Write-Host "Используем версию 1" -ForegroundColor Yellow
         return "1"
     }
@@ -74,7 +94,13 @@ if (-not $username -or -not $password) {
 
 Set-Location $PSScriptRoot
 
-# Логин до запроса тегов: в config появится auth для Registry API (автоверсия).
+if ([string]::IsNullOrWhiteSpace($Version)) {
+    $Version = Get-NextVersion -Registry $Registry -ImageName $ImageName -Dev:$Dev -RegistryUser $username -RegistryPassword $password
+}
+else {
+    Write-Host "Используется явная версия: $Version" -ForegroundColor Cyan
+}
+
 Write-Host "docker login $Registry..." -ForegroundColor Yellow
 $password | docker login $Registry -u $username --password-stdin
 if ($LASTEXITCODE -ne 0) {
@@ -82,12 +108,7 @@ if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }
 
-if ([string]::IsNullOrWhiteSpace($Version)) {
-    $Version = Get-NextVersion -Registry $Registry -ImageName $ImageName
-}
-else {
-    Write-Host "Используется явная версия: $Version" -ForegroundColor Cyan
-}
+$wsConsoleDebug = if ($Dev) { "1" } else { "0" }
 
 $imageTag = "${Registry}/${ImageName}:${Version}"
 $imageLatest = "${Registry}/${ImageName}:latest"
@@ -98,9 +119,10 @@ Write-Host "  Build & Push  |  $ImageName" -ForegroundColor Cyan
 Write-Host "----------------------------------------------------------------" -ForegroundColor Cyan
 Write-Host "  Registry:  $Registry" -ForegroundColor White
 Write-Host "  Версия:    $Version" -ForegroundColor White
+Write-Host "  Режим:     $(if ($Dev) { 'Dev (WS console debug в бандле)' } else { 'Release' })" -ForegroundColor White
 Write-Host "  Base path: $BasePath (NEXT_BASE_PATH)" -ForegroundColor White
 Write-Host "  Образы:    $imageTag" -ForegroundColor White
-if ($PushLatest) {
+if ((-not $Dev) -or $PushLatest) {
     Write-Host "             $imageLatest" -ForegroundColor White
 }
 Write-Host "================================================================" -ForegroundColor Cyan
@@ -125,12 +147,18 @@ Write-Host "npm secret: $npmrcSecretResolved" -ForegroundColor Gray
 
 Write-Host "[1/2] docker build (BuildKit secret npmrc)..." -ForegroundColor Green
 $env:DOCKER_BUILDKIT = "1"
-docker build `
-    --secret "id=npmrc,src=$npmrcSecretForDocker" `
-    --build-arg "NEXT_BASE_PATH=$BasePath" `
-    -t $imageTag `
-    -t $imageLatest `
-    .
+$dockerBuildArgs = @(
+    "build",
+    "--secret", "id=npmrc,src=$npmrcSecretForDocker",
+    "--build-arg", "NEXT_BASE_PATH=$BasePath",
+    "--build-arg", "NEXT_PUBLIC_WS_CONSOLE_DEBUG=$wsConsoleDebug",
+    "-t", $imageTag
+)
+if ((-not $Dev) -or $PushLatest) {
+    $dockerBuildArgs += "-t", $imageLatest
+}
+$dockerBuildArgs += "."
+docker @dockerBuildArgs
 
 if ($LASTEXITCODE -ne 0) {
     Write-Host "Docker build failed." -ForegroundColor Red

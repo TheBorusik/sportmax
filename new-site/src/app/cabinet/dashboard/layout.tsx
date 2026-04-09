@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { HeaderOnline } from "@/components/layout/Header/HeaderOnline";
 import { HeaderNav } from "@/components/layout/Header/HeaderNav";
+import { publicAssetPath } from "@/lib/public-asset-path";
 
 const PHONE = "+7 495 120-36-39";
 const PEOPLE_IN_CLUB = 5;
@@ -68,7 +69,7 @@ export default function CabinetDashboardLayout({
         <div className="flex min-w-0 flex-1 items-center gap-4 lg:gap-10">
           <Link href="/" className="flex items-center">
             <Image
-              src="/logo.svg"
+              src={publicAssetPath("/logo.svg")}
               alt="Sportmax"
               width={140}
               height={32}
